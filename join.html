@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Join a league on Encore</title>
+  <link rel="stylesheet" href="style.css" />
+  <meta name="description" content="You've been invited to a league on Encore — one song a day, rated by your friends." />
+  <!-- Link previews in WhatsApp/iMessage, which is where these links live.
+       Static values on purpose: the league name is resolved client-side, and
+       a crawler that does not run JS would otherwise scrape an empty title. -->
+  <meta property="og:title" content="You're invited to a league on Encore" />
+  <meta property="og:description" content="One day. One song. All ears." />
+</head>
+<body>
+  <div class="wrap">
+    <a class="wordmark" href="index.html">Encore</a>
+
+    <p class="eyebrow" id="eyebrow">You&rsquo;re invited to</p>
+    <h1 id="league">a league on Encore</h1>
+    <p class="tagline" id="sub">One day. One song. All ears.</p>
+
+    <div class="card">
+      <p>
+        Encore is a music game. Every day each player brings one song, everyone
+        rates everyone else&rsquo;s, and the league table settles it.
+      </p>
+      <p id="code-line" class="code-line" hidden>
+        Invite code <strong id="code"></strong>
+      </p>
+    </div>
+
+    <a class="cta" id="open-app" href="#">Open in Encore</a>
+    <p class="hint" id="hint">
+      Already have Encore installed? That opens it straight on the invite.
+    </p>
+
+    <div class="card" id="no-app">
+      <h2>Don&rsquo;t have the app yet?</h2>
+      <p id="no-app-body">
+        Encore is in closed beta and isn&rsquo;t on the App Store or Google Play
+        yet. Ask whoever sent you this link to add you as a tester — then come
+        back to this page and tap <strong>Open in Encore</strong>.
+      </p>
+    </div>
+
+    <div class="links">
+      <a href="index.html">Support</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+    </div>
+
+    <footer>&copy; 2026 Encore</footer>
+  </div>
+
+  <script>
+    (function () {
+      // Where the API lives. Empty until the production backend exists (see
+      // tasks/backlog.md, "Backend de producción"): with no API the page still
+      // works as an invite — it just cannot name the league, so it falls back
+      // to generic copy rather than showing a broken state.
+      var API = "";
+
+      // Two shapes on purpose. `?c=ABC123` is what the app builds today,
+      // because this is static hosting with no rewrite rules and a bare
+      // `/j/ABC123` would 404. The trailing-segment form is read anyway so
+      // that a prettier `encore.app/j/ABC123` starts working the day a real
+      // domain and a rewrite exist — with no change here and no app release.
+      function readCode() {
+        var q = new URLSearchParams(location.search).get("c");
+        if (q) return q;
+        var parts = location.pathname.split("/").filter(Boolean);
+        var last = parts[parts.length - 1] || "";
+        if (/^[A-Z0-9]{4,12}$/i.test(last) && last.indexOf(".") === -1) return last;
+        return "";
+      }
+
+      var code = (readCode() || "").trim().toUpperCase();
+      var openApp = document.getElementById("open-app");
+
+      if (code) {
+        document.getElementById("code").textContent = code;
+        document.getElementById("code-line").hidden = false;
+        openApp.href = "encore://j/" + encodeURIComponent(code);
+      } else {
+        // No code: the link was mangled in transit, or someone reached the
+        // page directly. Say so rather than offering a button that opens the
+        // app on nothing.
+        document.getElementById("eyebrow").textContent = "Hmm";
+        document.getElementById("league").textContent = "This invite link is incomplete";
+        document.getElementById("sub").textContent =
+          "Ask whoever sent it to share the league again from the app.";
+        openApp.hidden = true;
+        document.getElementById("hint").hidden = true;
+      }
+
+      // Resolve the code to a real league name. An invite that cannot say what
+      // it is an invite to converts badly — that is the whole reason the
+      // public GET /invite/{code} endpoint exists.
+      if (code && API) {
+        fetch(API.replace(/\/$/, "") + "/api/invite/" + encodeURIComponent(code))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d) {
+              document.getElementById("eyebrow").textContent = "Hmm";
+              document.getElementById("league").textContent = "This invite isn't valid";
+              document.getElementById("sub").textContent =
+                "The league may have been deleted, or the code was mistyped.";
+              return;
+            }
+            document.getElementById("league").textContent = d.league_name;
+            var bits = [];
+            if (d.inviter) bits.push(d.inviter + " invited you");
+            if (d.member_count) {
+              bits.push(d.member_count + (d.member_count === 1 ? " player" : " players"));
+            }
+            if (bits.length) document.getElementById("sub").textContent = bits.join(" · ");
+          })
+          .catch(function () {
+            // Network or CORS failure: leave the generic copy in place. The
+            // link still works, it just says less.
+          });
+      }
+    })();
+  </script>
+</body>
+</html>

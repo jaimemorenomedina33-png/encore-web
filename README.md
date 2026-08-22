@@ -7,3 +7,4 @@ Source of truth for this content lives in the main (private) Encore repo, under 
 - `index.html` — support/contact
 - `privacy.html` — Privacy Policy
 - `terms.html` — Terms of Service
+- `join.html` — invite landing; the target of the links the app shares (`join.html?c=CODE`). Its `API` constant is empty until the production backend exists — with no API the page still works as an invite, it just can't name the league.
