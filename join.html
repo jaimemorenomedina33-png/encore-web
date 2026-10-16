@@ -3,26 +3,26 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Join a league on Encore</title>
+  <title>Join a league on ties</title>
   <link rel="stylesheet" href="style.css" />
-  <meta name="description" content="You've been invited to a league on Encore. One song a day, rated by your friends." />
+  <meta name="description" content="You've been invited to a league on ties. One song a day, rated by your friends." />
   <!-- Link previews in WhatsApp/iMessage, which is where these links live.
        Static values on purpose: the league name is resolved client-side, and
        a crawler that does not run JS would otherwise scrape an empty title. -->
-  <meta property="og:title" content="You're invited to a league on Encore" />
+  <meta property="og:title" content="You're invited to a league on ties" />
   <meta property="og:description" content="One day. One song. All ears." />
 </head>
 <body>
   <div class="wrap">
-    <a class="wordmark" href="index.html">Encore</a>
+    <a class="wordmark" href="index.html">ties</a>
 
     <p class="eyebrow" id="eyebrow">You&rsquo;re invited to</p>
-    <h1 id="league">a league on Encore</h1>
+    <h1 id="league">a league on ties</h1>
     <p class="tagline" id="sub">One day. One song. All ears.</p>
 
     <div class="card">
       <p>
-        Encore is a music game. Every day each player brings one song, everyone
+        ties is a music game. Every day each player brings one song, everyone
         rates everyone else&rsquo;s, and the league table settles it.
       </p>
       <p id="code-line" class="code-line" hidden>
@@ -30,17 +30,17 @@
       </p>
     </div>
 
-    <a class="cta" id="open-app" href="#">Open in Encore</a>
+    <a class="cta" id="open-app" href="#">Open in ties</a>
     <p class="hint" id="hint">
-      Already have Encore installed? That opens it straight on the invite.
+      Already have ties installed? That opens it straight on the invite.
     </p>
 
     <div class="card" id="no-app">
       <h2>Don&rsquo;t have the app yet?</h2>
       <p id="no-app-body">
-        Encore is in closed beta and isn&rsquo;t on the App Store or Google Play
+        ties is in closed beta and isn&rsquo;t on the App Store or Google Play
         yet. Ask whoever sent you this link to add you as a tester. Then come
-        back to this page and tap <strong>Open in Encore</strong>.
+        back to this page and tap <strong>Open in ties</strong>.
       </p>
     </div>
 
@@ -50,7 +50,7 @@
       <a href="terms.html">Terms of Service</a>
     </div>
 
-    <footer>&copy; 2026 Encore</footer>
+    <footer>&copy; 2026 ties</footer>
   </div>
 
   <script>
@@ -81,7 +81,7 @@
       if (code) {
         document.getElementById("code").textContent = code;
         document.getElementById("code-line").hidden = false;
-        openApp.href = "encore://j/" + encodeURIComponent(code);
+        openApp.href = "ties://j/" + encodeURIComponent(code);
       } else {
         // No code: the link was mangled in transit, or someone reached the
         // page directly. Say so rather than offering a button that opens the

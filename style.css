@@ -1,4 +1,4 @@
-/* Encore support/legal pages — matches the app's own dark/orange palette
+/* TIES support/legal pages — matches the app's own dark/orange palette
    (see frontend/src/api.ts's `theme` object). Plain CSS, no build step:
    these three files are meant to be served as static files as-is. */
 :root {
