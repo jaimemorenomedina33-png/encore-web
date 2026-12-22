@@ -1,53 +1,58 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Join a league on ties</title>
+  <title>Únete a una liga en ties</title>
   <link rel="stylesheet" href="style.css" />
-  <meta name="description" content="You've been invited to a league on ties. One song a day, rated by your friends." />
+  <meta name="description" content="Te han invitado a una liga en ties. Una canción al día y la puntúan tus amigos." />
   <!-- Link previews in WhatsApp/iMessage, which is where these links live.
        Static values on purpose: the league name is resolved client-side, and
-       a crawler that does not run JS would otherwise scrape an empty title. -->
-  <meta property="og:title" content="You're invited to a league on ties" />
-  <meta property="og:description" content="One day. One song. All ears." />
+       a crawler that does not run JS would otherwise scrape an empty title.
+       Spanish for the same reason: the preview cannot know who is reading. -->
+  <meta property="og:title" content="Te han invitado a una liga en ties" />
+  <meta property="og:description" content="Cada día. Cada canción." />
 </head>
 <body>
+  <!-- One page for both languages, because the app shares one link. The Spanish
+       is the HTML itself; `data-en` / `data-en-href` hold the English, swapped
+       in by the script at the end. Change one and change the other. -->
   <div class="wrap">
-    <a class="wordmark" href="index.html">ties</a>
+    <a class="wordmark" href="index.html" data-en-href="en.html">ties</a>
 
-    <p class="eyebrow" id="eyebrow">You&rsquo;re invited to</p>
-    <h1 id="league">a league on ties</h1>
-    <p class="tagline" id="sub">One day. One song. All ears.</p>
+    <p class="eyebrow" id="eyebrow" data-en="You’re invited to">Te han invitado a</p>
+    <h1 id="league" data-en="a league on ties">una liga en ties</h1>
+    <p class="tagline" id="sub" data-en="One day. One song. All ears.">Cada día. Cada canción.</p>
+    <p><a id="switch-lang" href="?lang=en" lang="en">Read in English</a></p>
 
     <div class="card">
-      <p>
-        ties is a music game. Every day each player brings one song, everyone
-        rates everyone else&rsquo;s, and the league table settles it.
+      <p data-en="ties is a music game. Every day each player brings one song, everyone rates everyone else’s, and the league table settles it.">
+        ties es un juego de música. Cada día, cada persona trae una canción,
+        todas puntúan las de los demás y la clasificación decide.
       </p>
       <p id="code-line" class="code-line" hidden>
-        Invite code <strong id="code"></strong>
+        <span data-en="Invite code">Código de invitación</span> <strong id="code"></strong>
       </p>
     </div>
 
-    <a class="cta" id="open-app" href="#">Open in ties</a>
-    <p class="hint" id="hint">
-      Already have ties installed? That opens it straight on the invite.
+    <a class="cta" id="open-app" href="#" data-en="Open in ties">Abrir en ties</a>
+    <p class="hint" id="hint" data-en="Already have ties installed? That opens it straight on the invite.">
+      ¿Ya tienes ties? Se abrirá directamente en la invitación.
     </p>
 
     <div class="card" id="no-app">
-      <h2>Don&rsquo;t have the app yet?</h2>
-      <p id="no-app-body">
-        ties is in closed beta and isn&rsquo;t on the App Store or Google Play
-        yet. Ask whoever sent you this link to add you as a tester. Then come
-        back to this page and tap <strong>Open in ties</strong>.
+      <h2 data-en="Don’t have the app yet?">¿Aún no tienes la app?</h2>
+      <p id="no-app-body" data-en="ties is in closed beta and isn’t on the App Store or Google Play yet. Ask whoever sent you this link to add you as a tester. Then come back to this page and tap “Open in ties”.">
+        ties está en beta cerrada y todavía no está en el App Store ni en Google
+        Play. Pide a quien te mandó este enlace que te añada para probarla.
+        Después vuelve a esta página y toca «Abrir en ties».
       </p>
     </div>
 
     <div class="links">
-      <a href="index.html">Support</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="terms.html">Terms of Service</a>
+      <a href="index.html" data-en-href="en.html" data-en="Support">Ayuda</a>
+      <a href="privacidad.html" data-en-href="privacy.html" data-en="Privacy Policy">Política de privacidad</a>
+      <a href="terminos.html" data-en-href="terms.html" data-en="Terms of Service">Términos del servicio</a>
     </div>
 
     <footer>&copy; 2026 ties</footer>
@@ -55,6 +60,33 @@
 
   <script>
     (function () {
+      // Spanish by default. English when the link asks for it (`?lang=en`) or
+      // when the browser's language is none of the ones spoken in Spain.
+      var params = new URLSearchParams(location.search);
+      var asked = params.get("lang");
+      var english =
+        asked === "en" ||
+        (asked !== "es" && !/^(es|ca|gl|eu)\b/i.test(navigator.language || "es"));
+      function say(es, en) { return english ? en : es; }
+
+      if (english) {
+        document.documentElement.lang = "en";
+        document.title = "Join a league on ties";
+        document.querySelectorAll("[data-en]").forEach(function (el) {
+          el.textContent = el.getAttribute("data-en");
+        });
+        document.querySelectorAll("[data-en-href]").forEach(function (el) {
+          el.setAttribute("href", el.getAttribute("data-en-href"));
+        });
+      }
+
+      // The other language, keeping the invite code that is in the link.
+      var switchLang = document.getElementById("switch-lang");
+      params.set("lang", say("en", "es"));
+      switchLang.href = "?" + params.toString();
+      switchLang.lang = say("en", "es");
+      switchLang.textContent = say("Read in English", "Leer en español");
+
       // Where the API lives. Empty until the production backend exists (see
       // tasks/backlog.md, "Backend de producción"): with no API the page still
       // works as an invite — it just cannot name the league, so it falls back
@@ -86,10 +118,12 @@
         // No code: the link was mangled in transit, or someone reached the
         // page directly. Say so rather than offering a button that opens the
         // app on nothing.
-        document.getElementById("eyebrow").textContent = "Hmm";
-        document.getElementById("league").textContent = "This invite link is incomplete";
+        document.getElementById("eyebrow").textContent = say("Vaya", "Hmm");
+        document.getElementById("league").textContent =
+          say("Este enlace está incompleto", "This invite link is incomplete");
         document.getElementById("sub").textContent =
-          "Ask whoever sent it to share the league again from the app.";
+          say("Pide a quien te lo mandó que vuelva a compartir la liga desde la app.",
+              "Ask whoever sent it to share the league again from the app.");
         openApp.hidden = true;
         document.getElementById("hint").hidden = true;
       }
@@ -102,17 +136,21 @@
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
             if (!d) {
-              document.getElementById("eyebrow").textContent = "Hmm";
-              document.getElementById("league").textContent = "This invite isn't valid";
+              document.getElementById("eyebrow").textContent = say("Vaya", "Hmm");
+              document.getElementById("league").textContent =
+                say("Esta invitación no es válida", "This invite isn't valid");
               document.getElementById("sub").textContent =
-                "The league may have been deleted, or the code was mistyped.";
+                say("Puede que hayan eliminado la liga o que el código esté mal escrito.",
+                    "The league may have been deleted, or the code was mistyped.");
               return;
             }
             document.getElementById("league").textContent = d.league_name;
             var bits = [];
-            if (d.inviter) bits.push(d.inviter + " invited you");
+            if (d.inviter) bits.push(d.inviter + say(" te ha invitado", " invited you"));
             if (d.member_count) {
-              bits.push(d.member_count + (d.member_count === 1 ? " player" : " players"));
+              bits.push(d.member_count + (d.member_count === 1
+                ? say(" persona", " player")
+                : say(" personas", " players")));
             }
             if (bits.length) document.getElementById("sub").textContent = bits.join(" · ");
           })
