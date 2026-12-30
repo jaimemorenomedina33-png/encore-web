@@ -40,6 +40,9 @@
        reach, the colour is the map's own ground. `--tip` is Sol, from the top. */
     html { --tip: max(120px, calc(50vh - 132px)); background: #0c0b0e url(mapa-movil.webp) no-repeat 50% calc(var(--tip) - 480px) / 900px 1400px; }
     @supports (height: 1svh) { html { --tip: max(120px, calc(50svh - 132px)); } }
+    /* iPhone: Safari draws under its floating bar only if the page goes on there.
+       The card stays above it (`.page` is still 100svh); only map is added. */
+    @supports (-webkit-touch-callout: none) and (height: 1svh) { @media (max-width: 859px) { html { min-height: max(100lvh, calc(100svh + 110px)); } } }
 
     /* The map, drawn at its real size (never stretched) and lit around the pin:
        `mapa-movil.webp` 900 x 1400, tip at 450,480; `mapa-pc.webp` 2560 x 1440,
@@ -125,7 +128,7 @@
           <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" placeholder="Tu correo" aria-describedby="err legal" />
           <p id="err" class="err" role="alert" hidden></p>
           <button id="send" type="submit">Avísame</button>
-          <p id="legal" class="small">Solo para avisarte. Desde 14 años. <a href="privacidad.html#lista">Privacidad</a></p>
+          <p id="legal" class="small">Solo para avisarte. Desde 14 años.</p>
         </form>
       </section>
       <section id="done" class="done" hidden>
@@ -134,7 +137,7 @@
         <button id="share" type="button">Compartir</button>
         <p id="copied" class="small" role="status"></p>
       </section>
-      <nav class="small foot"><a href="ayuda.html">Ayuda</a> <a href="terminos.html">Términos</a></nav>
+      <nav class="small foot"><a href="ayuda.html">Ayuda</a> <a href="privacidad.html">Privacidad</a> <a href="terminos.html">Términos</a></nav>
     </main>
   </div>
 
