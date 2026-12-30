@@ -11,7 +11,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="description" content="Conciertos, discotecas y gente con quien ir. Te avisamos cuando salga la app." />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#0c0b0e" />
   <meta property="og:title" content="Dónde salir en Madrid. Y con quién." />
   <meta property="og:description" content="Conciertos, discotecas y gente con quien ir." />
   <meta property="og:image" content="https://hitmates.com/compartir.jpg" />
@@ -30,19 +30,24 @@
     :root { --bg: #000; --sunken: #0a0a0c; --surface: #17171c; --line: rgba(255,255,255,.1); --edge: #6b6b78; --text: #fafafa; --soft: #a1a1aa; --muted: #96969e; --cream: #efe8da; --ink: #1b1813; --error: #fb7185; }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/24px Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; color: var(--text); font: 400 16px/24px Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
     .page { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; }
     .logo { position: absolute; z-index: 3; top: calc(20px + env(safe-area-inset-top)); left: 20px; }
     .logo img { display: block; width: 150px; height: 24px; }
+
+    /* On a phone the map is the background of the whole canvas, not of the page:
+       it goes on behind the browser's bars when they fold. Where it cannot
+       reach, the colour is the map's own ground. `--tip` is Sol, from the top. */
+    html { --tip: max(120px, calc(50vh - 132px)); background: #0c0b0e url(mapa-movil.webp) no-repeat 50% calc(var(--tip) - 480px) / 900px 1400px; }
+    @supports (height: 1svh) { html { --tip: max(120px, calc(50svh - 132px)); } }
 
     /* The map, drawn at its real size (never stretched) and lit around the pin:
        `mapa-movil.webp` 900 x 1400, tip at 450,480; `mapa-pc.webp` 2560 x 1440,
        tip at 1520,720. The tip stands on Sol. */
     .map { position: relative; flex: 1; min-height: 250px; }
-    .city { position: absolute; left: 50%; top: 62%; width: 900px; height: 1400px; margin: -480px 0 0 -450px; background: url(mapa-movil.webp) center / 100% 100%; }
-    .pin { position: absolute; left: 50%; top: 62%; width: 68px; height: 84px; margin: -84px 0 0 -34px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
+    .city { display: none; }
+    .pin { position: absolute; left: 50%; top: var(--tip); width: 68px; height: 84px; margin: -84px 0 0 -34px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
     .pin svg { display: block; width: 100%; height: 100%; }
-    .page::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 96px; background: linear-gradient(rgba(0,0,0,.8), transparent); pointer-events: none; }
     .card { position: relative; z-index: 3; margin: 0 16px calc(16px + env(safe-area-inset-bottom)); padding: 24px 20px 16px; border-radius: 30px; background: linear-gradient(#37373a, #1c1c1e 62%); }
     /* The rim of an iOS widget: light on the top and bottom edges, almost gone on the sides. */
     .card::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.12) 28%, rgba(255,255,255,.1) 72%, rgba(255,255,255,.45)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
@@ -80,16 +85,16 @@
     @media (max-width: 340px), (max-height: 700px) and (max-width: 859px) {
       h1, h2 { font-size: 24px; line-height: 30px; }
       .map { min-height: 160px; }
-      .page::before { height: 48px; }
-      .city, .pin { top: 72%; }
       .pin { width: 56px; height: 69px; margin: -69px 0 0 -28px; }
       .card { padding-top: 20px; }
       .lead { margin: 8px 0 16px; }
     }
     @media (min-width: 860px) {
+      html { background: #0c0b0e; }
+      .page::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 96px; background: linear-gradient(rgba(0,0,0,.8), transparent); pointer-events: none; }
       .page { flex-direction: row-reverse; align-items: stretch; }
       h1, h2 { font-size: 34px; line-height: 38px; }
-      .city { top: 50%; width: 2560px; height: 1440px; margin: -720px 0 0 -1520px; background-image: url(mapa-pc.webp); }
+      .city { display: block; position: absolute; left: 50%; top: 50%; width: 2560px; height: 1440px; margin: -720px 0 0 -1520px; background: url(mapa-pc.webp) center / 100% 100%; }
       .pin { top: 50%; width: 84px; height: 104px; margin: -104px 0 0 -42px; }
       .logo { top: 40px; left: 48px; }
       .card { align-self: center; width: 420px; margin: 96px 0 48px 48px; padding: 32px 32px 24px; }

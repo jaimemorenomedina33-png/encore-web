@@ -177,3 +177,46 @@ footer {
   color: var(--text-muted);
   margin-top: 12px;
 }
+
+/* Help, privacy, terms and account deletion, dressed as the front page: the
+   same map behind, the same box in front (CEO, 2026-12-30). Values from
+   index.html; invitations keep the plain look above. */
+@font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url(fonts/inter-400.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 600; font-display: swap; src: url(fonts/inter-600.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 700; font-display: swap; src: url(fonts/inter-700.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 800; font-display: swap; src: url(fonts/inter-800.woff2) format("woff2"); }
+
+html.doc { background: #0c0b0e url(mapa-movil.webp) no-repeat 50% -380px / 900px 1400px; }
+.doc body { background: none; font: 400 16px/24px Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+.doc .wrap { max-width: 752px; padding: calc(20px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+.doc .wordmark { display: inline-block; margin-left: 4px; }
+.doc .sheet { position: relative; display: block; margin-top: 76px; padding: 24px 20px 20px; border-radius: 30px; background: linear-gradient(#37373a, #1c1c1e 360px); }
+.doc .sheet::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.12) 28%, rgba(255,255,255,.1) 72%, rgba(255,255,255,.45)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+@supports (corner-shape: squircle) {
+  .doc .sheet { border-radius: 44px; corner-shape: squircle; }
+  .doc .sheet::before { corner-shape: squircle; }
+}
+.doc h1 { margin: 0; font-size: 28px; font-weight: 800; line-height: 34px; letter-spacing: -.02em; text-wrap: balance; }
+.doc h2 { margin: 32px 0 8px; font-size: 18px; font-weight: 700; line-height: 24px; text-wrap: balance; }
+.doc p { font-size: 16px; line-height: 24px; color: #b4b4bc; overflow-wrap: break-word; text-wrap: pretty; }
+.doc p strong { font-weight: 600; color: var(--text); }
+.doc .tagline { margin: 8px 0 0; }
+.doc .updated { margin: 8px 0 0; font-size: 14px; font-weight: 400; line-height: 20px; letter-spacing: 0; text-transform: none; color: var(--text-secondary); }
+.doc .lang { margin: 0 0 12px; font-size: 14px; }
+.doc .lang a { display: inline-block; padding: 10px 0; }
+.doc a { text-underline-offset: 3px; }
+.doc a:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 4px; }
+.doc .card { margin: 20px 0; padding: 16px; border-color: var(--border-subtle); background: #0a0a0c; }
+.doc .card h2 { margin-top: 0; }
+.doc .card p:last-child { margin-bottom: 0; }
+.doc .links { flex-wrap: wrap; justify-content: center; gap: 0 4px; padding-top: 12px; }
+.doc .links a { padding: 14px 8px; font-size: 12px; font-weight: 400; line-height: 16px; }
+.doc footer { margin-top: 4px; text-align: center; line-height: 16px; }
+
+@media (min-width: 860px) {
+  html.doc { background: #0c0b0e url(mapa-pc.webp) no-repeat 50% 50% / max(2560px, 100vw) auto fixed; }
+  .doc .wrap { padding-top: 40px; padding-bottom: 48px; }
+  .doc .wordmark { margin-left: 0; }
+  .doc .sheet { margin-top: 40px; padding: 40px 48px 28px; }
+  .doc h1 { font-size: 34px; line-height: 38px; }
+}
