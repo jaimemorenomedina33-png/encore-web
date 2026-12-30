@@ -3,58 +3,51 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Volviendo a Hitmates</title>
+  <title>Hitmates</title>
   <meta name="robots" content="noindex" />
   <meta name="referrer" content="no-referrer" />
   <meta name="color-scheme" content="dark" />
-  <style>
-    html { background: #000; }
-    .waiting .wrap { visibility: hidden; }
-  </style>
   <link rel="icon" href="favicon.ico" sizes="32x32" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
   <!-- Where Google returns after signing in (frontend/src/googleSignIn.ts).
        It hands the answer to the app and keeps nothing. The answer travels
        after the `#`, which browsers never send to a server. No analytics on
        this page, and it only ever opens ties://auth/callback.
-       Plain black on the way through (CEO, 2026-12-30); the text and the
-       button only show if the app has not opened after two seconds. -->
-  <div class="wrap">
-    <a class="wordmark" href="index.html"><img src="hitmates-logo.svg" alt="Hitmates" width="150" height="24" /></a>
-    <h1 id="title">Volviendo a Hitmates</h1>
-    <p class="tagline" id="sub">Si la app no se abre sola, toca el botón.</p>
-    <a class="cta" id="open-app" href="index.html">Abrir Hitmates</a>
-  </div>
-
+       Just a spinner, no logo, title or button (CEO, 2026-12-30). If a phone
+       refuses to open the app by itself, a tap anywhere does it, and after
+       four seconds one small line says so. -->
+  <style>
+    html, body { height: 100%; margin: 0; background: #000; }
+    a { position: fixed; inset: 0; display: grid; place-items: center; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+    i { width: 28px; height: 28px; box-sizing: border-box; border: 3px solid rgba(239, 232, 218, .2); border-top-color: #efe8da; border-radius: 50%; animation: turn .8s linear infinite; }
+    span { position: absolute; top: calc(50% + 36px); color: #96969e; font: 400 14px/20px -apple-system, system-ui, sans-serif; opacity: 0; transition: opacity .3s; }
+    .slow span { opacity: 1; }
+    @keyframes turn { to { transform: rotate(1turn); } }
+    @media (prefers-reduced-motion: reduce) { i { animation-duration: 2.4s; } }
+  </style>
+</head>
+<body>
+  <a id="open-app" href="index.html" aria-label="Abrir Hitmates"><i></i><span id="hint">Toca para abrir Hitmates</span></a>
   <script>
     (function () {
-      var english = !/^(es|ca|gl|eu)\b/i.test(navigator.language || "es");
-      function say(id, text) { document.getElementById(id).textContent = text; }
-      if (english) {
+      var open = document.getElementById("open-app");
+      if (!/^(es|ca|gl|eu)\b/i.test(navigator.language || "es")) {
         document.documentElement.lang = "en";
-        document.title = "Back to Hitmates";
-        say("title", "Back to Hitmates");
-        say("sub", "If the app doesn’t open by itself, tap the button.");
-        say("open-app", "Open Hitmates");
+        open.setAttribute("aria-label", "Open Hitmates");
+        document.getElementById("hint").textContent = "Tap to open Hitmates";
       }
 
       var params = new URLSearchParams(location.hash.slice(1));
       if (!params.get("state") || !(params.get("id_token") || params.get("error"))) {
         // Opened by hand: there is nothing to hand over.
-        say("sub", english ? "Sign in from the app." : "Entra desde la app.");
-        say("open-app", english ? "Go to hitmates.com" : "Ir a hitmates.com");
+        location.replace("index.html");
         return;
       }
-      var target = "ties://auth/callback#" + params.toString();
-      document.getElementById("open-app").href = target;
-      document.documentElement.classList.add("waiting");
-      setTimeout(function () { document.documentElement.classList.remove("waiting"); }, 2000);
+      open.href = "ties://auth/callback#" + params.toString();
+      setTimeout(function () { document.body.className = "slow"; }, 4000);
       // Out of the address bar and the history.
       history.replaceState(null, "", location.pathname);
-      location.replace(target);
+      location.replace(open.href);
     })();
   </script>
 </body>
