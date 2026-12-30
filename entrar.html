@@ -6,6 +6,11 @@
   <title>Volviendo a Hitmates</title>
   <meta name="robots" content="noindex" />
   <meta name="referrer" content="no-referrer" />
+  <meta name="color-scheme" content="dark" />
+  <style>
+    html { background: #000; }
+    .waiting .wrap { visibility: hidden; }
+  </style>
   <link rel="icon" href="favicon.ico" sizes="32x32" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="style.css" />
@@ -14,7 +19,9 @@
   <!-- Where Google returns after signing in (frontend/src/googleSignIn.ts).
        It hands the answer to the app and keeps nothing. The answer travels
        after the `#`, which browsers never send to a server. No analytics on
-       this page, and it only ever opens ties://auth/callback. -->
+       this page, and it only ever opens ties://auth/callback.
+       Plain black on the way through (CEO, 2026-12-30); the text and the
+       button only show if the app has not opened after two seconds. -->
   <div class="wrap">
     <a class="wordmark" href="index.html"><img src="hitmates-logo.svg" alt="Hitmates" width="150" height="24" /></a>
     <h1 id="title">Volviendo a Hitmates</h1>
@@ -43,6 +50,8 @@
       }
       var target = "ties://auth/callback#" + params.toString();
       document.getElementById("open-app").href = target;
+      document.documentElement.classList.add("waiting");
+      setTimeout(function () { document.documentElement.classList.remove("waiting"); }, 2000);
       // Out of the address bar and the history.
       history.replaceState(null, "", location.pathname);
       location.replace(target);
