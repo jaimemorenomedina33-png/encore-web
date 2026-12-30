@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Un plan en ties</title>
+  <title>Un plan en Hitmates</title>
   <link rel="stylesheet" href="style.css" />
-  <meta name="description" content="Te han invitado a un plan en ties: gente que va a un concierto o a una fiesta y queda antes." />
+  <meta name="description" content="Te han invitado a un plan en Hitmates: gente que va a un concierto o a una fiesta y queda antes." />
   <!-- Link previews in WhatsApp/iMessage, which is where these links live.
        Static values on purpose: the plan is resolved client-side, and
        a crawler that does not run JS would otherwise scrape an empty title.
@@ -18,42 +18,42 @@
        is the HTML itself; `data-en` / `data-en-href` hold the English, swapped
        in by the script at the end. Change one and change the other. -->
   <div class="wrap">
-    <a class="wordmark" href="index.html" data-en-href="en.html">ties</a>
+    <a class="wordmark" href="index.html" data-en-href="en.html"><img src="hitmates-logo.svg" alt="Hitmates" width="150" height="24" /></a>
 
     <p class="eyebrow" id="eyebrow" data-en="You’re invited to">Te han invitado a</p>
-    <h1 id="plan" data-en="a plan on ties">un plan en ties</h1>
+    <h1 id="plan" data-en="a plan on Hitmates">un plan en Hitmates</h1>
     <p class="tagline" id="sub" data-en="Open it to see who’s going and when.">Ábrelo para ver quién va y a qué hora.</p>
     <p><a id="switch-lang" href="?lang=en" lang="en">Read in English</a></p>
 
     <div class="card">
-      <p data-en="On ties, people going to the same gig or club night make a plan: they meet before, go in together and talk it over in the plan’s chat.">
-        En ties, quien va al mismo concierto o a la misma fiesta monta un plan:
+      <p data-en="On Hitmates, people going to the same gig or club night make a plan: they meet before, go in together and talk it over in the plan’s chat.">
+        En Hitmates, quien va al mismo concierto o a la misma fiesta monta un plan:
         quedáis antes, entráis juntos y lo habláis en el chat del plan.
       </p>
       <p data-en="Plans are for people over 18.">Los planes son para mayores de 18.</p>
     </div>
 
-    <a class="cta" id="open-app" href="#" data-en="Open in ties">Abrir en ties</a>
-    <p class="hint" id="hint" data-en="Already have ties installed? That opens it straight on the plan.">
-      ¿Ya tienes ties? Se abrirá directamente en el plan.
+    <a class="cta" id="open-app" href="#" data-en="Open in Hitmates">Abrir en Hitmates</a>
+    <p class="hint" id="hint" data-en="Already have Hitmates installed? That opens it straight on the plan.">
+      ¿Ya tienes Hitmates? Se abrirá directamente en el plan.
     </p>
 
     <div class="card" id="no-app">
       <h2 data-en="Don’t have the app yet?">¿Aún no tienes la app?</h2>
-      <p id="no-app-body" data-en="ties is in closed beta and isn’t on the App Store or Google Play yet. Ask whoever sent you this link to add you as a tester. Then come back to this page and tap “Open in ties”.">
-        ties está en beta cerrada y todavía no está en el App Store ni en Google
+      <p id="no-app-body" data-en="Hitmates is in closed beta and isn’t on the App Store or Google Play yet. Ask whoever sent you this link to add you as a tester. Then come back to this page and tap “Open in Hitmates”.">
+        Hitmates está en beta cerrada y todavía no está en el App Store ni en Google
         Play. Pide a quien te mandó este enlace que te añada para probarla.
-        Después vuelve a esta página y toca «Abrir en ties».
+        Después vuelve a esta página y toca «Abrir en Hitmates».
       </p>
     </div>
 
     <div class="links">
-      <a href="index.html" data-en-href="en.html" data-en="Support">Ayuda</a>
+      <a href="ayuda.html" data-en-href="en.html" data-en="Support">Ayuda</a>
       <a href="privacidad.html" data-en-href="privacy.html" data-en="Privacy Policy">Política de privacidad</a>
       <a href="terminos.html" data-en-href="terms.html" data-en="Terms of Service">Términos del servicio</a>
     </div>
 
-    <footer>&copy; 2026 ties</footer>
+    <footer>&copy; 2026 Hitmates</footer>
   </div>
 
   <script>
@@ -69,7 +69,7 @@
 
       if (english) {
         document.documentElement.lang = "en";
-        document.title = "A plan on ties";
+        document.title = "A plan on Hitmates";
         document.querySelectorAll("[data-en]").forEach(function (el) {
           el.textContent = el.getAttribute("data-en");
         });

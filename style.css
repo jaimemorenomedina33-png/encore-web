@@ -1,4 +1,4 @@
-/* TIES support/legal pages — matches the app's own dark/orange palette
+/* Hitmates support/legal pages, black and cream like the app
    (see frontend/src/api.ts's `theme` object). Plain CSS, no build step:
    these three files are meant to be served as static files as-is. */
 :root {
@@ -9,7 +9,7 @@
   --text: #fafafa;
   --text-secondary: #a1a1aa;
   --text-muted: #96969e;
-  --primary: #f97316;
+  --primary: #efe8da;
 }
 
 * {
@@ -33,6 +33,10 @@ body {
   max-width: 640px;
   margin: 0 auto;
   padding: 48px 24px 80px;
+}
+
+.wordmark img {
+  display: block;
 }
 
 .wordmark {
@@ -152,7 +156,7 @@ footer {
 .cta {
   display: block;
   background: var(--primary);
-  color: #ffffff;
+  color: #1b1813;
   text-align: center;
   text-decoration: none;
   font-weight: 800;
@@ -163,7 +167,7 @@ footer {
 }
 
 .cta:hover {
-  color: #ffffff;
+  color: #1b1813;
   opacity: 0.92;
 }
 

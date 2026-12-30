@@ -2,59 +2,199 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ties: Ayuda</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Hitmates: dónde salir en Madrid, y con quién</title>
+  <meta name="description" content="Conciertos, discotecas y gente con quien ir. Te avisamos cuando salga la app." />
+  <meta name="theme-color" content="#000000" />
+  <meta property="og:title" content="Dónde salir en Madrid. Y con quién." />
+  <meta property="og:description" content="Conciertos, discotecas y gente con quien ir." />
+  <link rel="preload" href="fonts/inter-800.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- The link in the TikTok and Instagram bio. `?de=tiktok` says which one
+       brought the person. The app's map with one pin, the logo (CEO, 2026-12-30). -->
+  <style>
+    @font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url(fonts/inter-400.woff2) format("woff2"); }
+    @font-face { font-family: Inter; font-weight: 600; font-display: swap; src: url(fonts/inter-600.woff2) format("woff2"); }
+    @font-face { font-family: Inter; font-weight: 700; font-display: swap; src: url(fonts/inter-700.woff2) format("woff2"); }
+    @font-face { font-family: Inter; font-weight: 800; font-display: swap; src: url(fonts/inter-800.woff2) format("woff2"); }
+    /* Same values as `theme` in frontend/src/api.ts. */
+    :root { --bg: #000; --sunken: #0a0a0c; --surface: #17171c; --line: rgba(255,255,255,.1); --edge: #6b6b78; --text: #fafafa; --soft: #a1a1aa; --muted: #96969e; --cream: #efe8da; --ink: #1b1813; --error: #fb7185; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/24px Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+    .page { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; }
+    .logo { position: absolute; z-index: 3; top: calc(20px + env(safe-area-inset-top)); left: 20px; }
+    .logo img { display: block; width: 150px; height: 24px; }
+
+    /* The map: its middle is Madrid's, whatever room there is. */
+    .map { position: relative; flex: 1; min-height: 280px; }
+    .city { position: absolute; left: 50%; top: 54%; width: 1600px; height: 1400px; margin: -700px 0 0 -800px; background: url(mapa.webp) center / 2000px 1750px; }
+    /* One pin, the brand's own (CEO, 2026-12-30). Its tip is the middle of the map. */
+    .pin { position: absolute; left: 50%; top: 54%; width: 60px; height: 60px; margin: -70px 0 0 -30px; display: grid; place-items: center; border-radius: 50%; background: var(--cream); filter: drop-shadow(0 6px 14px rgba(0,0,0,.6)); }
+    .pin::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 20px; height: 20px; margin-left: -10px; border-radius: 0 0 5px 0; background: var(--cream); transform: rotate(45deg) scale(.8); z-index: -1; }
+    .pin svg { width: 38px; fill: var(--ink); }
+    .page::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 120px; background: linear-gradient(#000 20%, transparent); pointer-events: none; }
+    .card { position: relative; z-index: 3; margin: 0 16px calc(16px + env(safe-area-inset-bottom)); padding: 24px 20px 16px; border-radius: 30px; background: linear-gradient(#37373a, #1c1c1e 62%); }
+    /* The rim of an iOS widget: light on the top and bottom edges, almost gone on the sides. */
+    .card::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.12) 28%, rgba(255,255,255,.1) 72%, rgba(255,255,255,.45)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+    @supports (corner-shape: squircle) { .card { border-radius: 44px; corner-shape: squircle; } .card::before { corner-shape: squircle; } }
+    h1, h2 { margin: 0; font-weight: 800; font-size: 28px; line-height: 34px; letter-spacing: -.02em; text-wrap: balance; }
+    h1 span { display: block; text-wrap: balance; }
+    h2:focus { outline: none; }
+    .lead { margin: 12px 0 20px; color: var(--soft); text-wrap: pretty; }
+    input { display: block; width: 100%; height: 52px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 18px; background: var(--sunken); color: var(--text); font: inherit; }
+    input::placeholder { color: var(--muted); opacity: 1; }
+    input:focus { outline: none; border-color: var(--cream); box-shadow: 0 0 0 1px var(--cream); }
+    input[aria-invalid="true"] { border-color: var(--error); box-shadow: none; }
+    button { display: block; width: 100%; height: 52px; margin: 12px 0 0; border: 0; border-radius: 999px; background: var(--cream); color: var(--ink); font: 700 16px/24px Inter, system-ui, sans-serif; cursor: pointer; transition: transform .12s, opacity .12s; }
+    button:active { opacity: .85; transform: scale(.985); }
+    button:disabled { opacity: .6; cursor: default; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+    .err { margin: 8px 0 0; color: var(--error); font-size: 14px; line-height: 20px; }
+    .small { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 16px; text-align: center; }
+    .small a { color: inherit; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .done .lead { margin-bottom: 8px; }
+    .foot { display: flex; justify-content: center; gap: 4px; margin: 8px 0 -8px; }
+    .foot a { padding: 14px 8px; text-decoration: none; }
+    #copied:empty { display: none; }
+
+    /* The map's credits, folded as in the app. */
+    .by { position: absolute; z-index: 4; right: 8px; top: calc(10px + env(safe-area-inset-top)); display: flex; align-items: center; color: var(--muted); font-size: 12px; line-height: 16px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+    .by summary { display: grid; place-items: center; width: 44px; height: 44px; list-style: none; cursor: pointer; }
+    .by summary::-webkit-details-marker { display: none; }
+    .by summary svg { width: 16px; height: 16px; }
+    .by a { color: inherit; }
+    .by p { position: absolute; right: 8px; top: 44px; margin: 0; white-space: nowrap; }
+
+    @media (max-width: 385px) { h1, h2 { font-size: 25px; line-height: 31px; } .city { transform: scale(.9); } }
+    @media (max-width: 340px), (max-height: 700px) and (max-width: 859px) {
+      h1, h2 { font-size: 24px; line-height: 30px; }
+      .map { min-height: 160px; }
+      .city { transform: scale(.72); }
+      .page::before { height: 76px; }
+      .card { padding-top: 20px; }
+      .lead { margin: 8px 0 16px; }
+    }
+    @media (min-width: 860px) {
+      .page { flex-direction: row-reverse; align-items: stretch; }
+      h1, h2 { font-size: 34px; line-height: 38px; }
+      .city { top: 50%; transform: scale(1.25); }
+      .pin { top: 50%; }
+      .logo { top: 40px; left: 48px; }
+      .card { align-self: center; width: 420px; margin: 96px 0 48px 48px; padding: 32px 32px 24px; }
+    }
+    @media (min-width: 1500px) { .city { transform: scale(1.6); } }
+    @media (min-width: 2100px), (min-height: 1300px) { .city { transform: scale(2.6); } }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
 </head>
 <body>
-  <div class="wrap">
-    <a class="wordmark" href="index.html">ties</a>
-    <h1>Ayuda</h1>
-    <p class="tagline">Cada día. Cada canción.</p>
-    <p><a href="en.html" hreflang="en" lang="en">Read in English</a></p>
-
-    <p>
-      ties es un juego de música: ligas de amigos que envían una canción al
-      día, puntúan las de los demás y compiten en una clasificación.
-    </p>
-
-    <div class="card">
-      <h2>¿Necesitas ayuda?</h2>
-      <p>
-        Para preguntas, fallos, problemas con tu cuenta o cualquier otra cosa,
-        escribe a
-        <a href="mailto:ties.contacto@gmail.com">ties.contacto@gmail.com</a>
-        y te responderemos.
-      </p>
+  <div class="page">
+    <details class="by">
+        <summary aria-label="Créditos del mapa"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#a1a1aa"/><path d="M8 7v5M8 4.300v.1" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg></summary>
+        <p><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p>
+      </details>
+    <div class="logo"><img src="hitmates-logo.svg" alt="Hitmates" width="150" height="24" /></div>
+    <div class="map" aria-hidden="true">
+      <div class="city" id="city"></div>
+      <div class="pin"><svg viewBox="0 0 318.31 139.55"><path d="M317.13 118.26C315.34 115.79 313.56 113.30 311.75 110.83C262.80 43.84 238.69 130.27 188.61 103.20C166.77 91.39 147.27 56.80 119.18 62.92C82.44 70.93 80.97 131.09 39.54 138.13C31.21 139.55 22.72 138.19 15.48 133.76C5.50 127.66 0.29 116.52 0.20 105.02C0.00 80.72 16.92 56.03 33.43 39.52C61.94 11.00 104.46 0.00 139.60 23.52C154.29 33.35 168.95 57.27 187.47 57.88C214.75 58.79 228.22 5.24 270.68 5.44C279.84 5.49 288.55 7.90 296.08 13.21C318.31 28.90 317.36 57.65 317.33 81.84C317.31 93.98 317.41 106.12 317.13 118.26Z"/></svg></div>
     </div>
-
-    <h2>Preguntas frecuentes</h2>
-    <p>
-      <strong>¿Cómo elimino mi cuenta?</strong><br />
-      Abre ties, ve a Ajustes → Eliminar cuenta y sigue los pasos para
-      confirmarlo. Todo se hace desde la app. Si no puedes entrar o ya no
-      tienes ties, mira
-      <a href="eliminar-cuenta.html">Eliminar tu cuenta</a>.
-    </p>
-    <p>
-      <strong>¿Cómo denuncio o bloqueo a alguien?</strong><br />
-      Abre su perfil. Ahí están las dos opciones, tengáis conexión o no.
-    </p>
-    <p>
-      <strong>¿ties está conectada a mi cuenta de Spotify?</strong><br />
-      No. ties solo usa las páginas públicas de Spotify para los títulos, las
-      portadas y los enlaces de las canciones. No hay ningún paso de «conecta
-      tu cuenta de Spotify», y ties nunca ve tu biblioteca de Spotify ni lo que
-      escuchas allí.
-    </p>
-
-    <div class="links">
-      <a href="privacidad.html">Política de privacidad</a>
-      <a href="terminos.html">Términos del servicio</a>
-      <a href="eliminar-cuenta.html">Eliminar tu cuenta</a>
-    </div>
-
-    <footer>© 2026 ties</footer>
+    <main class="card">
+      <section id="ask">
+        <h1><span>Dónde salir en Madrid.</span> <span>Y con quién.</span></h1>
+        <p class="lead">Conciertos, discotecas y gente con quien&nbsp;ir. Te avisamos cuando salga.</p>
+        <form id="form" novalidate>
+          <label class="sr" for="email">Tu correo</label>
+          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" placeholder="Tu correo" aria-describedby="err legal" />
+          <p id="err" class="err" role="alert" hidden></p>
+          <button id="send" type="submit">Avísame</button>
+          <p id="legal" class="small">Solo para avisarte. Desde 14 años. <a href="privacidad.html#lista">Privacidad</a></p>
+        </form>
+      </section>
+      <section id="done" class="done" hidden>
+        <h2 id="done-title" tabindex="-1">Ya estás dentro.</h2>
+        <p class="lead">Te escribimos el día que salga. ¿Con quién irías? Pásaselo.</p>
+        <button id="share" type="button">Compartir</button>
+        <p id="copied" class="small" role="status"></p>
+      </section>
+      <nav class="small foot"><a href="ayuda.html">Ayuda</a> <a href="privacidad.html">Privacidad</a> <a href="terminos.html">Términos</a></nav>
+    </main>
   </div>
+
+  <script>
+    (function () {
+      // The list lives in PostHog (EU), CEO 2026-12-30: one person per email, no
+      // server of ours needed. No SDK, no cookies: two plain requests. The key
+      // is write-only, made to be public.
+      var KEY = "phc_qq29WYrqVykXtD2zgYtr8iLjPYmHX8SUzwQhrEvykDVr";
+      var from = (new URLSearchParams(location.search).get("de") || "").slice(0, 40) || "directo";
+      function track(event, id, props) {
+        props.de = from;
+        props.$geoip_disable = true;
+        return fetch("https://eu.i.posthog.com/i/v0/e/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ api_key: KEY, event: event, distinct_id: id, properties: props })
+        }).then(function (r) { if (!r.ok) throw r.status; });
+      }
+
+      var $ = function (id) { return document.getElementById(id); };
+      var input = $("email"), send = $("send"), err = $("err");
+      // A visit, with an id that is new each time: it counts, it does not follow.
+      if (/(^|\.)hitmates\.com$/.test(location.hostname)) {
+        track("visita", "v-" + Date.now() + "-" + Math.random().toString(36).slice(2), { $process_person_profile: false }).catch(function () {});
+      }
+
+      function fail(text, mark) {
+        err.textContent = text;
+        err.hidden = false;
+        if (mark) { input.setAttribute("aria-invalid", "true"); input.focus(); }
+      }
+
+      input.addEventListener("input", function () {
+        err.hidden = true;
+        input.removeAttribute("aria-invalid");
+      });
+
+      $("form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (send.disabled) return;
+        err.hidden = true;
+        var email = input.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          fail(email ? "Revisa el correo: parece que falta algo." : "Escribe tu correo.", true);
+          return;
+        }
+        send.disabled = true;
+        send.textContent = "Apuntándote…";
+        email = email.toLowerCase();
+        track("apuntado", email, { $set: { email: email }, $set_once: { de: from, apuntado_el: new Date().toISOString() } }).then(function () {
+          $("ask").hidden = true;
+          $("done").hidden = false;
+          $("done-title").focus();
+        }).catch(function (status) {
+          send.disabled = false;
+          send.textContent = "Avísame";
+          if (status === 429) fail("Se está apuntando mucha gente desde tu red. Prueba en unos minutos.");
+          else fail("No hemos podido apuntarte. Mira tu conexión y prueba otra vez.");
+        });
+      });
+
+      $("share").addEventListener("click", function () {
+        var url = location.origin + location.pathname + "?de=amigo";
+        if (navigator.share) {
+          navigator.share({ title: "Hitmates", text: "Dónde salir en Madrid. Y con quién.", url: url }).catch(function () {});
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).then(
+            function () { $("copied").textContent = "Enlace copiado."; },
+            function () { $("copied").textContent = url; }
+          );
+        } else {
+          $("copied").textContent = url;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

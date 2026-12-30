@@ -1,10 +1,11 @@
-# Encore — Support & Legal
+# Hitmates — web
 
-Static support/privacy/terms pages for the Encore app, published via GitHub Pages.
+Lo que se ve en https://hitmates.com (GitHub Pages).
 
-Source of truth for this content lives in the main (private) Encore repo, under `website/` — keep both in sync when the copy changes there (in particular `frontend/app/settings/legal/privacy.tsx` and `terms.tsx`, which the in-app screens render from).
+La fuente es la carpeta `website/` del repositorio privado de la app: los cambios se hacen allí y se copian aquí. `sponsor.html` no se publica.
 
-- `index.html` — support/contact
-- `privacy.html` — Privacy Policy
-- `terms.html` — Terms of Service
-- `join.html` — invite landing; the target of the links the app shares (`join.html?c=CODE`). Its `API` constant is empty until the production backend exists — with no API the page still works as an invite, it just can't name the league.
+- `index.html` — portada, con el formulario para apuntarse
+- `ayuda.html`, `en.html` — ayuda y contacto
+- `privacidad.html`, `privacy.html`, `terminos.html`, `terms.html` — legal
+- `join.html`, `plan.html` — a donde llevan los enlaces de invitación de la app
+- `CNAME` — el dominio; sin él, la web se desconecta de hitmates.com
