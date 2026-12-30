@@ -29,14 +29,14 @@
     .logo { position: absolute; z-index: 3; top: calc(20px + env(safe-area-inset-top)); left: 20px; }
     .logo img { display: block; width: 150px; height: 24px; }
 
-    /* The map: its middle is Madrid's, whatever room there is. */
-    .map { position: relative; flex: 1; min-height: 280px; }
-    .city { position: absolute; left: 50%; top: 54%; width: 1600px; height: 1400px; margin: -700px 0 0 -800px; background: url(mapa.webp) center / 2000px 1750px; }
-    /* One pin, the brand's own (CEO, 2026-12-30). Its tip is the middle of the map. */
-    .pin { position: absolute; left: 50%; top: 54%; width: 60px; height: 60px; margin: -70px 0 0 -30px; display: grid; place-items: center; border-radius: 50%; background: var(--cream); filter: drop-shadow(0 6px 14px rgba(0,0,0,.6)); }
-    .pin::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 20px; height: 20px; margin-left: -10px; border-radius: 0 0 5px 0; background: var(--cream); transform: rotate(45deg) scale(.8); z-index: -1; }
-    .pin svg { width: 38px; fill: var(--ink); }
-    .page::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 120px; background: linear-gradient(#000 20%, transparent); pointer-events: none; }
+    /* The map, drawn at its real size (never stretched) and lit around the pin:
+       `mapa-movil.webp` 900 x 1400, tip at 450,480; `mapa-pc.webp` 2560 x 1440,
+       tip at 1520,720. The tip stands on Sol. */
+    .map { position: relative; flex: 1; min-height: 250px; }
+    .city { position: absolute; left: 50%; top: 62%; width: 900px; height: 1400px; margin: -480px 0 0 -450px; background: url(mapa-movil.webp) center / 100% 100%; }
+    .pin { position: absolute; left: 50%; top: 62%; width: 68px; height: 84px; margin: -84px 0 0 -34px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
+    .pin svg { display: block; width: 100%; height: 100%; }
+    .page::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 96px; background: linear-gradient(rgba(0,0,0,.8), transparent); pointer-events: none; }
     .card { position: relative; z-index: 3; margin: 0 16px calc(16px + env(safe-area-inset-bottom)); padding: 24px 20px 16px; border-radius: 30px; background: linear-gradient(#37373a, #1c1c1e 62%); }
     /* The rim of an iOS widget: light on the top and bottom edges, almost gone on the sides. */
     .card::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.12) 28%, rgba(255,255,255,.1) 72%, rgba(255,255,255,.45)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
@@ -70,27 +70,29 @@
     .by a { color: inherit; }
     .by p { position: absolute; right: 8px; top: 44px; margin: 0; white-space: nowrap; }
 
-    @media (max-width: 385px) { h1, h2 { font-size: 25px; line-height: 31px; } .city { transform: scale(.9); } }
+    @media (max-width: 385px) { h1, h2 { font-size: 25px; line-height: 31px; } }
     @media (max-width: 340px), (max-height: 700px) and (max-width: 859px) {
       h1, h2 { font-size: 24px; line-height: 30px; }
       .map { min-height: 160px; }
-      .city { transform: scale(.72); }
-      .page::before { height: 76px; }
+      .page::before { height: 48px; }
+      .city, .pin { top: 72%; }
+      .pin { width: 56px; height: 69px; margin: -69px 0 0 -28px; }
       .card { padding-top: 20px; }
       .lead { margin: 8px 0 16px; }
     }
     @media (min-width: 860px) {
       .page { flex-direction: row-reverse; align-items: stretch; }
       h1, h2 { font-size: 34px; line-height: 38px; }
-      .city { top: 50%; transform: scale(1.25); }
-      .pin { top: 50%; }
+      .city { top: 50%; width: 2560px; height: 1440px; margin: -720px 0 0 -1520px; background-image: url(mapa-pc.webp); }
+      .pin { top: 50%; width: 84px; height: 104px; margin: -104px 0 0 -42px; }
       .logo { top: 40px; left: 48px; }
       .card { align-self: center; width: 420px; margin: 96px 0 48px 48px; padding: 32px 32px 24px; }
     }
-    @media (min-width: 1500px) { .city { transform: scale(1.6); } }
-    @media (min-width: 2100px), (min-height: 1300px) { .city { transform: scale(2.6); } }
+    @media (min-width: 2100px), (min-height: 1300px) { .city { transform: scale(1.6); transform-origin: 1520px 720px; } }
     @media (prefers-reduced-motion: reduce) { button { transition: none; } }
   </style>
+  <link rel="preload" href="mapa-movil.webp" as="image" media="(max-width: 859px)" />
+  <link rel="preload" href="mapa-pc.webp" as="image" media="(min-width: 860px)" />
 </head>
 <body>
   <div class="page">
@@ -101,7 +103,7 @@
     <div class="logo"><img src="hitmates-logo.svg" alt="Hitmates" width="150" height="24" /></div>
     <div class="map" aria-hidden="true">
       <div class="city" id="city"></div>
-      <div class="pin"><svg viewBox="0 0 318.31 139.55"><path d="M317.13 118.26C315.34 115.79 313.56 113.30 311.75 110.83C262.80 43.84 238.69 130.27 188.61 103.20C166.77 91.39 147.27 56.80 119.18 62.92C82.44 70.93 80.97 131.09 39.54 138.13C31.21 139.55 22.72 138.19 15.48 133.76C5.50 127.66 0.29 116.52 0.20 105.02C0.00 80.72 16.92 56.03 33.43 39.52C61.94 11.00 104.46 0.00 139.60 23.52C154.29 33.35 168.95 57.27 187.47 57.88C214.75 58.79 228.22 5.24 270.68 5.44C279.84 5.49 288.55 7.90 296.08 13.21C318.31 28.90 317.36 57.65 317.33 81.84C317.31 93.98 317.41 106.12 317.13 118.26Z"/></svg></div>
+      <div class="pin"><svg viewBox="0 0 68 84"><path fill="#efe8da" d="M34 0C15.200 0 0 15.200 0 34c0 14.500 9 24.500 18.500 33.200C24.500 72.700 29 77 31.600 82.200c1 2.200 3.800 2.200 4.800 0C39 77 43.500 72.700 49.500 67.200 59 58.500 68 48.500 68 34 68 15.200 52.800 0 34 0z"/><path fill="#1b1813" transform="translate(12 24.700) scale(.1382)" d="M317.13 118.26C315.34 115.79 313.56 113.30 311.75 110.83C262.80 43.84 238.69 130.27 188.61 103.20C166.77 91.39 147.27 56.80 119.18 62.92C82.44 70.93 80.97 131.09 39.54 138.13C31.21 139.55 22.72 138.19 15.48 133.76C5.50 127.66 0.29 116.52 0.20 105.02C0.00 80.72 16.92 56.03 33.43 39.52C61.94 11.00 104.46 0.00 139.60 23.52C154.29 33.35 168.95 57.27 187.47 57.88C214.75 58.79 228.22 5.24 270.68 5.44C279.84 5.49 288.55 7.90 296.08 13.21C318.31 28.90 317.36 57.65 317.33 81.84C317.31 93.98 317.41 106.12 317.13 118.26Z"/></svg></div>
     </div>
     <main class="card">
       <section id="ask">
