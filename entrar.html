@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Volviendo a Hitmates</title>
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="icon" href="favicon.ico" sizes="32x32" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Where Google returns after signing in (frontend/src/googleSignIn.ts).
+       It hands the answer to the app and keeps nothing. The answer travels
+       after the `#`, which browsers never send to a server. No analytics on
+       this page, and it only ever opens ties://auth/callback. -->
+  <div class="wrap">
+    <a class="wordmark" href="index.html"><img src="hitmates-logo.svg" alt="Hitmates" width="150" height="24" /></a>
+    <h1 id="title">Volviendo a Hitmates</h1>
+    <p class="tagline" id="sub">Si la app no se abre sola, toca el botón.</p>
+    <a class="cta" id="open-app" href="index.html">Abrir Hitmates</a>
+  </div>
+
+  <script>
+    (function () {
+      var english = !/^(es|ca|gl|eu)\b/i.test(navigator.language || "es");
+      function say(id, text) { document.getElementById(id).textContent = text; }
+      if (english) {
+        document.documentElement.lang = "en";
+        document.title = "Back to Hitmates";
+        say("title", "Back to Hitmates");
+        say("sub", "If the app doesn’t open by itself, tap the button.");
+        say("open-app", "Open Hitmates");
+      }
+
+      var params = new URLSearchParams(location.hash.slice(1));
+      if (!params.get("state") || !(params.get("id_token") || params.get("error"))) {
+        // Opened by hand: there is nothing to hand over.
+        say("sub", english ? "Sign in from the app." : "Entra desde la app.");
+        say("open-app", english ? "Go to hitmates.com" : "Ir a hitmates.com");
+        return;
+      }
+      var target = "ties://auth/callback#" + params.toString();
+      document.getElementById("open-app").href = target;
+      // Out of the address bar and the history.
+      history.replaceState(null, "", location.pathname);
+      location.replace(target);
+    })();
+  </script>
+</body>
+</html>
