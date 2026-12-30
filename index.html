@@ -8,10 +8,13 @@
   <meta name="theme-color" content="#000000" />
   <meta property="og:title" content="Dónde salir en Madrid. Y con quién." />
   <meta property="og:description" content="Conciertos, discotecas y gente con quien ir." />
+  <meta property="og:image" content="https://hitmates.com/compartir.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preload" href="fonts/inter-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
-  <!-- The link in the TikTok and Instagram bio. `?de=tiktok` says which one
-       brought the person. The app's map with one pin, the logo (CEO, 2026-12-30). -->
+  <!-- The link in the TikTok and Instagram bio: just hitmates.com. The app's map with one pin, the logo (CEO, 2026-12-30). -->
   <style>
     @font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url(fonts/inter-400.woff2) format("woff2"); }
     @font-face { font-family: Inter; font-weight: 600; font-display: swap; src: url(fonts/inter-600.woff2) format("woff2"); }
@@ -128,7 +131,17 @@
       // server of ours needed. No SDK, no cookies: two plain requests. The key
       // is write-only, made to be public.
       var KEY = "phc_qq29WYrqVykXtD2zgYtr8iLjPYmHX8SUzwQhrEvykDVr";
-      var from = (new URLSearchParams(location.search).get("de") || "").slice(0, 40) || "directo";
+      // Where they come from, so the bio link can be a bare hitmates.com: both
+      // apps open it in their own browser, which says its name. `?de=` wins.
+      function origin() {
+        var de = new URLSearchParams(location.search).get("de");
+        if (de) return de.slice(0, 40);
+        var hint = navigator.userAgent + " " + document.referrer;
+        if (/instagram/i.test(hint)) return "instagram";
+        if (/tiktok|musical_ly|bytedance|trill/i.test(hint)) return "tiktok";
+        return "directo";
+      }
+      var from = origin();
       function track(event, id, props) {
         props.de = from;
         props.$geoip_disable = true;
