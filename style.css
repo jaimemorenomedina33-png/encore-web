@@ -186,7 +186,7 @@ footer {
 @font-face { font-family: Inter; font-weight: 700; font-display: swap; src: url(fonts/inter-700.woff2) format("woff2"); }
 @font-face { font-family: Inter; font-weight: 800; font-display: swap; src: url(fonts/inter-800.woff2) format("woff2"); }
 
-html.doc { background: #0c0b0e url(mapa-movil.webp) no-repeat 50% -380px / 900px 1400px; }
+html.doc { background: #070709 url(mapa-espana-movil.webp) no-repeat 50% -690px / 900px auto; }
 .doc body { background: none; font: 400 16px/24px Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
 .doc .wrap { max-width: 752px; padding: calc(20px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
 .doc .wordmark { display: inline-block; margin-left: 4px; }
@@ -213,7 +213,7 @@ html.doc { background: #0c0b0e url(mapa-movil.webp) no-repeat 50% -380px / 900px
 .doc footer { margin-top: 4px; text-align: center; line-height: 16px; }
 
 @media (min-width: 860px) {
-  html.doc { background: #0c0b0e url(mapa-pc.webp) no-repeat 50% 50% / max(2560px, 100vw) auto fixed; }
+  html.doc { background: #070709 url(mapa-espana-pc.webp) no-repeat 50% 50% / max(2560px, 100vw) auto fixed; }
   .doc .wrap { padding-top: 40px; padding-bottom: 48px; }
   .doc .wordmark { margin-left: 0; }
   .doc .sheet { margin-top: 40px; padding: 40px 48px 28px; }
