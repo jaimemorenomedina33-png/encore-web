@@ -11,7 +11,8 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="description" content="Conciertos, discotecas y gente con quien ir, en Madrid, Barcelona, Valencia y Bilbao. Te avisamos cuando salga la app." />
-  <meta name="theme-color" content="#070709" />
+  <meta name="theme-color" content="#1f1f23" media="(max-width: 999px)" />
+  <meta name="theme-color" content="#070709" media="(min-width: 1000px)" />
   <meta property="og:title" content="Dónde salir. Y con quién." />
   <meta property="og:description" content="Madrid, Barcelona, Valencia y Bilbao." />
   <meta property="og:image" content="https://hitmates.com/compartir-ciudades.jpg" />
@@ -37,21 +38,21 @@
 
     /* On a phone the map is the background of the whole canvas, not of the page:
        it goes on behind the browser's bars when they fold. Where it cannot
-       reach, the colour is the map's own ground. `--tip` is the middle of the
+       reach (behind the clock, on iPhone), the colour is the map's own land. `--tip` is the middle of the
        map, from the top; `--k`, its scale, which the pins follow. */
-    html { --u: 48; --k: 1; --tip: max(186px, calc(50vh - 144px)); background: #070709 url(mapa-espana-movil.webp) no-repeat 50% calc(var(--tip) - 800px * var(--k)) / calc(900px * var(--k)) auto; }
+    html { --u: 48; --k: 1; --tip: max(186px, calc(50vh - 144px)); background: #1f1f23 url(mapa-espana-movil.webp) no-repeat 50% calc(var(--tip) - 800px * var(--k)) / calc(900px * var(--k)) auto; }
     @supports (height: 1svh) { html { --tip: max(186px, calc(50svh - 144px)); } }
     /* iPhone: Safari draws under its floating bar only if the page goes on there.
        The card stays above it (`.page` is still 100svh); only map is added. */
     @supports (-webkit-touch-callout: none) and (height: 1svh) { @media (max-width: 999px) { html { min-height: max(100lvh, calc(100svh + 110px)); } } }
 
     /* The map (tasks/web-mapa/dibujar.py), never stretched:
-       `mapa-espana-movil.webp` 900 x 1600 at 48 points per degree, middle at 450,800;
+       `mapa-espana-movil.webp` 900 x 2000 at 48 points per degree, middle at 450,800;
        `mapa-espana-pc.webp` 2560 x 1440 at 104, middle at 1280,720. */
     .map { position: relative; flex: 1; min-height: 390px; }
     .city { display: none; }
-    /* So the logo reads over the map. */
-    .page::before { content: ""; position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: 110px; background: linear-gradient(rgba(7,7,9,.75), rgba(7,7,9,0)); }
+    /* The top edge melts into the colour behind the clock, so the map has no cut. */
+    .page::before { content: ""; position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: 72px; background: linear-gradient(#1f1f23, rgba(31,31,35,0)); }
     /* One <li> per open city. `--x --y` is its place from the middle of the map,
        in degrees; `--u`, how many points a degree takes. The places of the next
        cities are in tasks/web-chinchetas.md. */
