@@ -11,7 +11,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="description" content="Conciertos, discotecas y gente con quien ir, en Madrid, Barcelona, Valencia y Bilbao. Te avisamos cuando salga la app." />
-  <meta name="theme-color" content="#1f1f23" media="(max-width: 999px)" />
+  <meta name="theme-color" content="#0e0e12" media="(max-width: 999px)" />
   <meta name="theme-color" content="#070709" media="(min-width: 1000px)" />
   <meta property="og:title" content="Dónde salir. Y con quién." />
   <meta property="og:description" content="Madrid, Barcelona, Valencia y Bilbao." />
@@ -38,10 +38,11 @@
 
     /* On a phone the map is the background of the whole canvas, not of the page:
        it goes on behind the browser's bars when they fold. Where it cannot
-       reach (behind the clock, on iPhone), the colour is the map's own land. `--tip` is the middle of the
+       reach (behind the clock, on iPhone) the colour is the map's own sea, and
+       both edges end in it: one colour, no seam. `--tip` is the middle of the
        map, from the top; `--k`, its scale, which the pins follow. */
-    html { --u: 48; --k: 1; --tip: max(186px, calc(50vh - 144px)); background: #1f1f23 url(mapa-espana-movil.webp) no-repeat 50% calc(var(--tip) - 800px * var(--k)) / calc(900px * var(--k)) auto; }
-    @supports (height: 1svh) { html { --tip: max(186px, calc(50svh - 144px)); } }
+    html { --h: 100vh; --u: 48; --k: 1; --tip: max(186px, calc(50vh - 144px)); background: linear-gradient(#0e0e12 12px, rgba(14,14,18,0) 130px) no-repeat 0 0 / 100% 130px, linear-gradient(rgba(14,14,18,0) calc(var(--h) - 280px), #0e0e12 calc(var(--h) - 40px)) no-repeat 0 0 / 100% 3000px, #0e0e12 url(mapa-espana-movil.webp) no-repeat 50% calc(var(--tip) - 800px * var(--k)) / calc(900px * var(--k)) auto; }
+    @supports (height: 1svh) { html { --h: 100svh; --tip: max(186px, calc(50svh - 144px)); } }
     /* iPhone: Safari draws under its floating bar only if the page goes on there.
        The card stays above it (`.page` is still 100svh); only map is added. */
     @supports (-webkit-touch-callout: none) and (height: 1svh) { @media (max-width: 999px) { html { min-height: max(100lvh, calc(100svh + 110px)); } } }
@@ -51,8 +52,8 @@
        `mapa-espana-pc.webp` 2560 x 1440 at 104, middle at 1280,720. */
     .map { position: relative; flex: 1; min-height: 390px; }
     .city { display: none; }
-    /* The top edge melts into the colour behind the clock, so the map has no cut. */
-    .page::before { content: ""; position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: 72px; background: linear-gradient(#1f1f23, rgba(31,31,35,0)); }
+    /* On a computer, the shade behind the card. */
+    .page::before { content: ""; position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: 0; }
     /* One <li> per open city. `--x --y` is its place from the middle of the map,
        in degrees; `--u`, how many points a degree takes. The places of the next
        cities are in tasks/web-chinchetas.md. */
