@@ -26,7 +26,7 @@
   }
 
   // A visit, with an id that is new each time: it counts, it does not follow.
-  if (document.querySelector(".map") && /(^|\.)hitmates\.com$/.test(location.hostname)) {
+  if (document.querySelector(".cities") && /(^|\.)hitmates\.com$/.test(location.hostname)) {
     track("visita", "v-" + Date.now() + "-" + Math.random().toString(36).slice(2), { $process_person_profile: false }).catch(function () {});
   }
 

@@ -21,7 +21,31 @@
   <link rel="preload" href="fonts/inter-700.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
   <!-- The link in the TikTok and Instagram bio: just hitmates.com. -->
-  <link rel="stylesheet" href="web.css?v=13" />
+  <link rel="stylesheet" href="web.css?v=15" />
+  <script>
+    // Every page opens at its top. Safari on the iPhone can open the next page on the
+    // screen number you were on if it finds the snapping already on (CEO, 2027-01-02:
+    // «te manda a la tercera o cuarta»). So the snapping waits for the first touch or
+    // key. It is here, not in web.js, so that it is ready before anything is drawn.
+    (function () {
+      var root = document.documentElement, touched = false;
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      function top() { if (!touched && !location.hash) scrollTo({ top: 0, behavior: "instant" }); }
+      function on() { touched = true; root.classList.add("snap"); }
+      function off() { root.classList.remove("snap"); }
+      addEventListener("DOMContentLoaded", top);
+      addEventListener("load", top);
+      addEventListener("touchstart", on, { passive: true });
+      addEventListener("keydown", on);
+      addEventListener("wheel", function () { touched = true; }, { passive: true });
+      addEventListener("mousedown", function () { touched = true; });
+      addEventListener("pagehide", off);
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest("a[href]");
+        if (a && a.getAttribute("href")[0] !== "#" && a.origin === location.origin) off();
+      });
+    })();
+  </script>
 </head>
 <body>
   <a class="skip" href="#contenido">Ir al contenido</a>
@@ -58,10 +82,9 @@
       <div class="art"><div class="phone low"><img src="capturas/chat.webp" alt="Chat de un plan entre personas que no se conocían" width="780" height="1020" decoding="sync" /></div></div>
     </section>
     </div>
-    <section class="unit black spain">
-      <div class="map"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pin" viewBox="0 0 68 84"><path fill="#efe8da" d="M34 0C15.200 0 0 15.200 0 34c0 14.500 9 24.500 18.500 33.200C24.500 72.700 29 77 31.600 82.200c1 2.200 3.800 2.200 4.800 0C39 77 43.500 72.700 49.500 67.200 59 58.500 68 48.500 68 34 68 15.200 52.800 0 34 0z"/><path fill="#1b1813" transform="translate(12 24.700) scale(.1382)" d="M317.13 118.26C315.34 115.79 313.56 113.30 311.75 110.83C262.80 43.84 238.69 130.27 188.61 103.20C166.77 91.39 147.27 56.80 119.18 62.92C82.44 70.93 80.97 131.09 39.54 138.13C31.21 139.55 22.72 138.19 15.48 133.76C5.50 127.66 0.29 116.52 0.20 105.02C0.00 80.72 16.92 56.03 33.43 39.52C61.94 11.00 104.46 0.00 139.60 23.52C154.29 33.35 168.95 57.27 187.47 57.88C214.75 58.79 228.22 5.24 270.68 5.44C279.84 5.49 288.55 7.90 296.08 13.21C318.31 28.90 317.36 57.65 317.33 81.84C317.31 93.98 317.41 106.12 317.13 118.26Z"/></symbol></svg>
-        <ul class="pins"><li style="--x:-2.94;--y:1.29"><svg aria-hidden="true"><use href="#pin"/></svg><span>Madrid</span></li><li style="--x:2.94;--y:.01"><svg aria-hidden="true"><use href="#pin"/></svg><span>Barcelona</span></li><li style="--x:.39;--y:2.53"><svg aria-hidden="true"><use href="#pin"/></svg><span>Valencia</span></li><li style="--x:-2.17;--y:-2.53"><svg aria-hidden="true"><use href="#pin"/></svg><span>Bilbao</span></li></ul></div>
+    <section class="unit black cities">
       <div class="copy"><h2>Empezamos en cuatro ciudades.</h2><p>Muy pronto.</p></div>
+      <ul><li><img src="capturas/madrid.webp" alt="" width="840" height="1120" decoding="sync" /><h3>Madrid</h3></li><li><img src="capturas/barcelona.webp" alt="" width="840" height="1120" decoding="sync" /><h3>Barcelona</h3></li><li><img src="capturas/valencia.webp" alt="" width="840" height="1120" decoding="sync" /><h3>Valencia</h3></li><li><img src="capturas/bilbao.webp" alt="" width="840" height="1120" decoding="sync" /><h3>Bilbao</h3></li></ul>
     </section>
     <div class="grid">
     <section class="unit black ">
@@ -101,7 +124,7 @@
   </main>
   <footer class="foot">
     <div class="in">
-      <p class="credits">Pantallas reales de la app. Las salas, las noches y las personas son inventadas. Mapa: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, OpenMapTiles, OpenFreeMap, CartoCiudad. España: <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Relieve: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles, SRTM, ETOPO1, EU-DEM (Copernicus)</a>.</p>
+      <p class="credits">Pantallas reales de la app. Las salas, las noches y las personas son inventadas. Mapa: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, OpenMapTiles, OpenFreeMap, CartoCiudad.</p>
       <nav class="cols" aria-label="Pie de página">
         <details open><summary>Hitmates<svg class="chev" width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1.5 1.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div><a href="index.html">Inicio</a><a href="nosotros.html">Quiénes somos</a><a href="avisame.html">Avísame</a></div></details>
         <details open><summary>Negocios<svg class="chev" width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1.5 1.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div><a href="salas.html">Para salas</a><a href="anuncios.html">Anuncios</a></div></details>
@@ -111,7 +134,7 @@
       <div class="end"><span>© 2027 Hitmates. Madrid, Barcelona, Valencia y Bilbao.</span><span class="legal"><a href="privacidad.html">Política de privacidad</a><a href="terminos.html">Términos del servicio</a></span></div>
     </div>
   </footer>
-  <script src="web.js?v=13" defer></script>
-  <script src="avisame.js?v=13" defer></script>
+  <script src="web.js?v=15" defer></script>
+  <script src="avisame.js?v=15" defer></script>
 </body>
 </html>

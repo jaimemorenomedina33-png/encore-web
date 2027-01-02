@@ -40,7 +40,7 @@
     return list.concat(end);
   }
   addEventListener("wheel", function (e) {
-    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || getComputedStyle(root).scrollSnapType === "none") return;
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || root.classList.contains("free") || innerHeight < 514) return;
     e.preventDefault();
     var d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1), now = Date.now(), pause = now - last > 120;
     // A trackpad goes on sending smaller and smaller steps after the push: not a new one.

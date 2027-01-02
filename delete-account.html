@@ -11,7 +11,31 @@
   <meta name="theme-color" content="#000000" />
   <link rel="preload" href="fonts/inter-700.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="web.css?v=13" />
+  <link rel="stylesheet" href="web.css?v=15" />
+  <script>
+    // Every page opens at its top. Safari on the iPhone can open the next page on the
+    // screen number you were on if it finds the snapping already on (CEO, 2027-01-02:
+    // «te manda a la tercera o cuarta»). So the snapping waits for the first touch or
+    // key. It is here, not in web.js, so that it is ready before anything is drawn.
+    (function () {
+      var root = document.documentElement, touched = false;
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      function top() { if (!touched && !location.hash) scrollTo({ top: 0, behavior: "instant" }); }
+      function on() { touched = true; root.classList.add("snap"); }
+      function off() { root.classList.remove("snap"); }
+      addEventListener("DOMContentLoaded", top);
+      addEventListener("load", top);
+      addEventListener("touchstart", on, { passive: true });
+      addEventListener("keydown", on);
+      addEventListener("wheel", function () { touched = true; }, { passive: true });
+      addEventListener("mousedown", function () { touched = true; });
+      addEventListener("pagehide", off);
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest("a[href]");
+        if (a && a.getAttribute("href")[0] !== "#" && a.origin === location.origin) off();
+      });
+    })();
+  </script>
 </head>
 <body>
   <a class="skip" href="#contenido">Skip to content</a>
@@ -99,6 +123,6 @@
     </article>
   </main>
   <footer class="foot"><div class="in"><div class="end"><span>© 2027 Hitmates</span><span class="legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="delete-account.html">Delete your account</a><a href="index.html" hreflang="es" lang="es">Español</a></span></div></div></footer>
-  <script src="web.js?v=13" defer></script>
+  <script src="web.js?v=15" defer></script>
 </body>
 </html>
