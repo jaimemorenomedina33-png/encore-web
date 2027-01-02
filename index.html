@@ -11,247 +11,107 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="description" content="Conciertos, discotecas y gente con quien ir, en Madrid, Barcelona, Valencia y Bilbao. Te avisamos cuando salga la app." />
-  <meta name="theme-color" content="#0e0e12" media="(max-width: 999px)" />
-  <meta name="theme-color" content="#070709" media="(min-width: 1000px)" />
+  <meta name="theme-color" content="#000000" />
   <meta property="og:title" content="Dónde salir. Y con quién." />
   <meta property="og:description" content="Madrid, Barcelona, Valencia y Bilbao." />
   <meta property="og:image" content="https://hitmates.com/compartir-ciudades.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preload" href="fonts/inter-800.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/inter-700.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
-  <!-- The link in the TikTok and Instagram bio: just hitmates.com. Spain fills the screen, with one pin per open city (CEO, 2026-12-31). -->
-  <style>
-    @font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url(fonts/inter-400.woff2) format("woff2"); }
-    @font-face { font-family: Inter; font-weight: 600; font-display: swap; src: url(fonts/inter-600.woff2) format("woff2"); }
-    @font-face { font-family: Inter; font-weight: 700; font-display: swap; src: url(fonts/inter-700.woff2) format("woff2"); }
-    @font-face { font-family: Inter; font-weight: 800; font-display: swap; src: url(fonts/inter-800.woff2) format("woff2"); }
-    /* Same values as `theme` in frontend/src/api.ts. */
-    :root { --bg: #000; --sunken: #0a0a0c; --surface: #17171c; --line: rgba(255,255,255,.1); --edge: #6b6b78; --text: #fafafa; --soft: #a1a1aa; --muted: #96969e; --cream: #efe8da; --ink: #1b1813; --error: #fb7185; }
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    body { margin: 0; color: var(--text); font: 400 16px/24px Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
-    .page { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; }
-    .logo { position: absolute; z-index: 3; top: calc(20px + env(safe-area-inset-top)); left: 20px; }
-    .logo img { display: block; width: 150px; height: 24px; }
-
-    /* On a phone the map is the background of the whole canvas, not of the page:
-       it goes on behind the browser's bars when they fold. Where it cannot
-       reach (behind the clock, on iPhone) the colour is the map's own sea, and
-       both edges end in it: one colour, no seam. `--tip` is the middle of the
-       map, from the top; `--k`, its scale, which the pins follow. */
-    html { --h: 100vh; --u: 48; --k: 1; --tip: max(186px, calc(50vh - 144px)); background: linear-gradient(#0e0e12 12px, rgba(14,14,18,0) 130px) no-repeat 0 0 / 100% 130px, linear-gradient(rgba(14,14,18,0) calc(var(--h) - 280px), #0e0e12 calc(var(--h) - 40px)) no-repeat 0 0 / 100% 3000px, #0e0e12 url(mapa-espana-movil.webp) no-repeat 50% calc(var(--tip) - 800px * var(--k)) / calc(900px * var(--k)) auto; }
-    @supports (height: 1svh) { html { --h: 100svh; --tip: max(186px, calc(50svh - 144px)); } }
-    /* iPhone: Safari draws under its floating bar only if the page goes on there.
-       The card stays above it (`.page` is still 100svh); only map is added. */
-    @supports (-webkit-touch-callout: none) and (height: 1svh) { @media (max-width: 999px) { html { min-height: max(100lvh, calc(100svh + 110px)); } } }
-
-    /* The map (tasks/web-mapa/dibujar.py), never stretched:
-       `mapa-espana-movil.webp` 900 x 2000 at 48 points per degree, middle at 450,800;
-       `mapa-espana-pc.webp` 2560 x 1440 at 104, middle at 1280,720. */
-    .map { position: relative; flex: 1; min-height: 390px; }
-    .city { display: none; }
-    /* On a computer, the shade behind the card. */
-    .page::before { content: ""; position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: 0; }
-    /* One <li> per open city. `--x --y` is its place from the middle of the map,
-       in degrees; `--u`, how many points a degree takes. The places of the next
-       cities are in tasks/web-chinchetas.md. */
-    .pins { position: absolute; left: 50%; top: var(--tip); margin: 0; padding: 0; list-style: none; }
-    .pins li { position: absolute; left: calc(var(--x) * var(--u) * var(--k) * 1px); top: calc(var(--y) * var(--u) * var(--k) * 1px); }
-    .pins svg { position: absolute; left: -23px; bottom: 0; display: block; width: 46px; height: 57px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
-    .pins span { position: absolute; left: 0; top: 4px; transform: translateX(-50%); white-space: nowrap; font-size: 18px; line-height: 22px; font-weight: 800; letter-spacing: -.02em; text-shadow: 0 0 4px #17171a, 0 0 12px #17171a, 0 0 20px #17171a; }
-    .card { position: relative; z-index: 3; margin: 0 16px calc(16px + env(safe-area-inset-bottom)); padding: 24px 20px 16px; border-radius: 30px; background: linear-gradient(#37373a, #1c1c1e 62%); }
-    /* The rim of an iOS widget: light on the top and bottom edges, almost gone on the sides. */
-    .card::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.12) 28%, rgba(255,255,255,.1) 72%, rgba(255,255,255,.45)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
-    @supports (corner-shape: squircle) { .card { border-radius: 44px; corner-shape: squircle; } .card::before { corner-shape: squircle; } }
-    h1, h2 { margin: 0; font-weight: 800; font-size: 28px; line-height: 34px; letter-spacing: -.02em; text-wrap: balance; }
-    h1 span { display: block; text-wrap: balance; }
-    h2:focus { outline: none; }
-    .lead { margin: 12px 0 20px; color: var(--soft); text-wrap: pretty; }
-    input { display: block; width: 100%; height: 52px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 18px; background: var(--sunken); color: var(--text); font: inherit; }
-    input::placeholder { color: var(--muted); opacity: 1; }
-    input:focus { outline: none; border-color: var(--cream); box-shadow: 0 0 0 1px var(--cream); }
-    input[aria-invalid="true"] { border-color: var(--error); box-shadow: none; }
-    button { display: block; width: 100%; height: 52px; margin: 12px 0 0; border: 0; border-radius: 999px; background: var(--cream); color: var(--ink); font: 700 16px/24px Inter, system-ui, sans-serif; cursor: pointer; transition: transform .12s, opacity .12s; }
-    button:active { opacity: .85; transform: scale(.985); }
-    button:disabled { opacity: .6; cursor: default; }
-    button:focus-visible, a:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
-    .err { margin: 8px 0 0; color: var(--error); font-size: 14px; line-height: 20px; }
-    .small { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 16px; text-align: center; text-wrap: balance; }
-    .small a { color: inherit; }
-    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .done .lead { margin-bottom: 8px; }
-    .foot { display: flex; justify-content: center; gap: 4px; margin: 8px 0 -8px; }
-    .foot a { padding: 14px 8px; text-decoration: none; }
-    #copied:empty { display: none; }
-
-    /* The map's credits, folded as in the app. */
-    .by { position: absolute; z-index: 4; right: 8px; top: calc(10px + env(safe-area-inset-top)); display: flex; align-items: center; color: var(--muted); font-size: 12px; line-height: 16px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
-    .by summary { display: grid; place-items: center; width: 44px; height: 44px; list-style: none; cursor: pointer; }
-    .by summary::-webkit-details-marker { display: none; }
-    .by summary svg { width: 16px; height: 16px; }
-    .by a { color: inherit; }
-    .by p { position: absolute; right: 8px; top: 44px; margin: 0; width: 250px; text-align: right; }
-
-    @media (max-width: 385px) { h1, h2 { font-size: 25px; line-height: 31px; } }
-    @media (max-width: 374px), (max-height: 825px) and (max-width: 999px) { html { --k: .78; --tip: max(186px, calc(50vh - 152px)); } @supports (height: 1svh) { html { --tip: max(186px, calc(50svh - 152px)); } } .map { min-height: 340px; } .pins svg { left: -21px; width: 42px; height: 52px; } .pins span { font-size: 17px; } }
-    @media (max-width: 340px), (max-height: 765px) and (max-width: 999px) {
-      h1, h2 { font-size: 24px; line-height: 30px; }
-      html { --k: .66; --tip: max(180px, calc(50vh - 152px)); }
-      @supports (height: 1svh) { html { --tip: max(180px, calc(50svh - 152px)); } }
-      .map { min-height: 290px; }
-      .pins svg { left: -17px; width: 34px; height: 42px; }
-      .pins span { top: 2px; font-size: 15px; line-height: 18px; }
-      .card { padding-top: 20px; }
-      .lead { margin: 8px 0 16px; }
-    }
-    /* Tablets held upright: the phone's page, closer. */
-    @media (min-width: 600px) and (max-width: 999px) and (min-height: 860px) { html { --k: 1.4; } .pins svg { left: -32px; width: 64px; height: 79px; } .pins span { font-size: 26px; line-height: 32px; } }
-    @media (min-width: 1000px) {
-      /* The cities stand in the middle of what the card (468 px) leaves. */
-      html { --u: 104; --mid: calc(50% + 234px); background: #070709; }
-      .page::before { height: auto; bottom: 0; right: auto; width: 560px; z-index: 1; background: linear-gradient(90deg, rgba(7,7,9,.8), rgba(7,7,9,0)); }
-      .page { flex-direction: row; align-items: stretch; }
-      h1, h2 { font-size: 34px; line-height: 38px; }
-      .city { display: block; position: absolute; left: var(--mid); top: 52%; width: calc(2560px * var(--k)); height: calc(1440px * var(--k)); margin: calc(-720px * var(--k)) 0 0 calc(-1280px * var(--k)); background: url(mapa-espana-pc.webp) center / 100% 100%; }
-      .map { position: absolute; inset: 0; }
-      .pins { left: var(--mid); top: 52%; }
-      .pins svg { left: -38px; width: 76px; height: 94px; filter: drop-shadow(0 5px 9px rgba(0,0,0,.5)); }
-      .pins span { top: 5px; font-size: 34px; line-height: 42px; }
-      .logo { top: 40px; left: 48px; }
-      .card { align-self: center; width: 420px; margin: 96px 0 48px 48px; padding: 32px 32px 24px; }
-    }
-    @media (min-width: 1000px) and (max-width: 1239px), (min-width: 1000px) and (max-height: 760px) { html { --k: .66; --mid: calc(50% + 218px); } .pins svg { left: -28px; width: 56px; height: 69px; } .pins span { font-size: 25px; line-height: 32px; } }
-    @media (min-width: 1800px) and (min-height: 960px) { html { --k: 1.25; } .pins svg { left: -47px; width: 94px; height: 116px; } .pins span { font-size: 42px; line-height: 52px; } }
-    @media (min-width: 2300px) and (min-height: 1200px) { html { --k: 1.6; } .pins svg { left: -60px; width: 120px; height: 148px; } .pins span { font-size: 54px; line-height: 66px; } }
-    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
-  </style>
-  <link rel="preload" href="mapa-espana-movil.webp" as="image" media="(max-width: 999px)" />
-  <link rel="preload" href="mapa-espana-pc.webp" as="image" media="(min-width: 1000px)" />
+  <!-- The link in the TikTok and Instagram bio: just hitmates.com. -->
+  <link rel="stylesheet" href="web.css?v=13" />
 </head>
 <body>
-  <div class="page">
-    <details class="by">
-        <summary aria-label="Créditos del mapa"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#a1a1aa"/><path d="M8 7v5M8 4.300v.1" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg></summary>
-        <p>Mapa: <a href="https://www.naturalearthdata.com/">Natural Earth</a><br />Relieve: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles, SRTM, ETOPO1, EU-DEM (Copernicus)</a></p>
+  <a class="skip" href="#contenido">Ir al contenido</a>
+  <header class="nav" id="inicio">
+    <div class="bar">
+      <a class="brand" href="#inicio"><img src="hitmates-logo.svg" alt="Hitmates, inicio" width="125" height="20" /></a>
+      <nav class="row" aria-label="Menú"><a href="index.html" aria-current="page">Inicio</a><a href="nosotros.html">Quiénes somos</a><a href="salas.html">Para salas</a><a href="anuncios.html">Anuncios</a><a href="ayuda.html">Ayuda</a><a href="avisame.html">Avísame</a></nav>
+      <details class="fold">
+        <summary aria-label="Menú"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path class="l1" d="M1 2h16"/><path class="l2" d="M1 10h16"/></svg></summary>
+        <nav class="panel" aria-label="Menú"><a href="index.html" aria-current="page">Inicio</a><a href="nosotros.html">Quiénes somos</a><a href="salas.html">Para salas</a><a href="anuncios.html">Anuncios</a><a href="ayuda.html">Ayuda</a><a href="avisame.html">Avísame</a></nav>
       </details>
-    <div class="logo"><img src="hitmates-logo.svg" alt="Hitmates" width="150" height="24" /></div>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pin" viewBox="0 0 68 84"><path fill="#efe8da" d="M34 0C15.200 0 0 15.200 0 34c0 14.500 9 24.500 18.500 33.200C24.500 72.700 29 77 31.600 82.200c1 2.200 3.800 2.200 4.800 0C39 77 43.500 72.700 49.500 67.200 59 58.500 68 48.500 68 34 68 15.200 52.800 0 34 0z"/><path fill="#1b1813" transform="translate(12 24.700) scale(.1382)" d="M317.13 118.26C315.34 115.79 313.56 113.30 311.75 110.83C262.80 43.84 238.69 130.27 188.61 103.20C166.77 91.39 147.27 56.80 119.18 62.92C82.44 70.93 80.97 131.09 39.54 138.13C31.21 139.55 22.72 138.19 15.48 133.76C5.50 127.66 0.29 116.52 0.20 105.02C0.00 80.72 16.92 56.03 33.43 39.52C61.94 11.00 104.46 0.00 139.60 23.52C154.29 33.35 168.95 57.27 187.47 57.88C214.75 58.79 228.22 5.24 270.68 5.44C279.84 5.49 288.55 7.90 296.08 13.21C318.31 28.90 317.36 57.65 317.33 81.84C317.31 93.98 317.41 106.12 317.13 118.26Z"/></symbol></svg>
-    <div class="map">
-      <div class="city"></div>
-      <ul class="pins" aria-label="Ciudades abiertas">
-        <li style="--x:-2.94;--y:1.29"><svg aria-hidden="true"><use href="#pin"/></svg><span>Madrid</span></li>
-        <li style="--x:2.94;--y:.01"><svg aria-hidden="true"><use href="#pin"/></svg><span>Barcelona</span></li>
-        <li style="--x:.39;--y:2.53"><svg aria-hidden="true"><use href="#pin"/></svg><span>Valencia</span></li>
-        <li style="--x:-2.17;--y:-2.53"><svg aria-hidden="true"><use href="#pin"/></svg><span>Bilbao</span></li>
-      </ul>
     </div>
-    <main class="card">
-      <section id="ask">
-        <h1><span>Dónde salir.</span> <span>Y con quién.</span></h1>
-        <p class="lead">Conciertos, discotecas y gente con quien&nbsp;ir. Te avisamos cuando&nbsp;salga.</p>
-        <form id="form" novalidate>
-          <label class="sr" for="email">Tu correo</label>
-          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" placeholder="Tu correo" aria-describedby="err legal" />
-          <p id="err" class="err" role="alert" hidden></p>
-          <button id="send" type="submit">Avísame</button>
-          <p id="legal" class="small">Solo para avisarte. Las cuentas son para mayores de 18.</p>
-        </form>
-      </section>
-      <section id="done" class="done" hidden>
-        <h2 id="done-title" tabindex="-1">Ya estás dentro.</h2>
-        <p class="lead">Te escribimos el día que salga. ¿Con quién irías? Pásaselo.</p>
-        <button id="share" type="button">Compartir</button>
-        <p id="copied" class="small" role="status"></p>
-      </section>
-      <nav class="small foot"><a href="ayuda.html">Ayuda</a> <a href="privacidad.html">Privacidad</a> <a href="terminos.html">Términos</a></nav>
-    </main>
-  </div>
-
-  <script>
-    (function () {
-      // The list lives in PostHog (EU), CEO 2026-12-30: one person per email, no
-      // server of ours needed. No SDK, no cookies: two plain requests. The key
-      // is write-only, made to be public.
-      var KEY = "phc_qq29WYrqVykXtD2zgYtr8iLjPYmHX8SUzwQhrEvykDVr";
-      // Where they come from, so the bio link can be a bare hitmates.com: both
-      // apps open it in their own browser, which says its name. `?de=` wins.
-      function origin() {
-        var de = new URLSearchParams(location.search).get("de");
-        if (de) return de.slice(0, 40);
-        var hint = navigator.userAgent + " " + document.referrer;
-        if (/instagram/i.test(hint)) return "instagram";
-        if (/tiktok|musical_ly|bytedance|trill/i.test(hint)) return "tiktok";
-        return "directo";
-      }
-      var from = origin();
-      function track(event, id, props) {
-        props.de = from;
-        props.$geoip_disable = true;
-        return fetch("https://eu.i.posthog.com/i/v0/e/", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ api_key: KEY, event: event, distinct_id: id, properties: props })
-        }).then(function (r) { if (!r.ok) throw r.status; });
-      }
-
-      var $ = function (id) { return document.getElementById(id); };
-      var input = $("email"), send = $("send"), err = $("err");
-      // A visit, with an id that is new each time: it counts, it does not follow.
-      if (/(^|\.)hitmates\.com$/.test(location.hostname)) {
-        track("visita", "v-" + Date.now() + "-" + Math.random().toString(36).slice(2), { $process_person_profile: false }).catch(function () {});
-      }
-
-      function fail(text, mark) {
-        err.textContent = text;
-        err.hidden = false;
-        if (mark) { input.setAttribute("aria-invalid", "true"); input.focus(); }
-      }
-
-      input.addEventListener("input", function () {
-        err.hidden = true;
-        input.removeAttribute("aria-invalid");
-      });
-
-      $("form").addEventListener("submit", function (e) {
-        e.preventDefault();
-        if (send.disabled) return;
-        err.hidden = true;
-        var email = input.value.trim();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-          fail(email ? "Revisa el correo: parece que falta algo." : "Escribe tu correo.", true);
-          return;
-        }
-        send.disabled = true;
-        send.textContent = "Apuntándote…";
-        email = email.toLowerCase();
-        track("apuntado", email, { $set: { email: email }, $set_once: { de: from, apuntado_el: new Date().toISOString() } }).then(function () {
-          $("ask").hidden = true;
-          $("done").hidden = false;
-          $("done-title").focus();
-        }).catch(function (status) {
-          send.disabled = false;
-          send.textContent = "Avísame";
-          if (status === 429) fail("Se está apuntando mucha gente desde tu red. Prueba en unos minutos.");
-          else fail("No hemos podido apuntarte. Mira tu conexión y prueba otra vez.");
-        });
-      });
-
-      $("share").addEventListener("click", function () {
-        var url = location.origin + location.pathname + "?de=amigo";
-        if (navigator.share) {
-          navigator.share({ title: "Hitmates", text: "Dónde salir. Y con quién.", url: url }).catch(function () {});
-        } else if (navigator.clipboard) {
-          navigator.clipboard.writeText(url).then(
-            function () { $("copied").textContent = "Enlace copiado."; },
-            function () { $("copied").textContent = url; }
-          );
-        } else {
-          $("copied").textContent = url;
-        }
-      });
-    })();
-  </script>
+  </header>
+  <main id="contenido" class="units">
+    <section class="unit black trio">
+      <div class="copy"><h1>Dónde salir. <span>Y con quién.</span></h1><p>Conciertos, discotecas y gente con quien ir.</p><div class="btns"><a class="b" href="avisame.html">Avísame</a><a class="b o" href="#como">Cómo funciona</a></div></div>
+      <div class="art"><div class="phone side l"><img src="capturas/mapa.webp" alt="El mapa de Madrid con lo que hay abierto esta noche" width="780" height="1688" decoding="sync" /></div><div class="phone mid"><img src="capturas/agenda.webp" alt="La agenda de una noche: conciertos y discotecas, uno debajo de otro" width="780" height="1688" decoding="sync" /></div><div class="phone side r"><img src="capturas/plan.webp" alt="Un plan con siete personas para una noche de house" width="780" height="1688" decoding="sync" /></div></div>
+    </section>
+    <section class="unit sand " id="como">
+      <div class="copy"><h2>Querías ir.<br />No tenías con quién.</h2><p>Aquí encuentras gente que va a lo mismo que tú.</p></div>
+      <div class="art"><div class="phone "><img src="capturas/planes.webp" alt="Planes abiertos en Hitmates, cada uno con su noche y un botón para unirse" width="780" height="1688" decoding="sync" /></div></div>
+    </section>
+    <section class="unit black map-unit">
+      <div class="copy"><h2>Mira qué hay esta noche.</h2><p>Conciertos y discotecas de tu ciudad, en un mapa.</p></div>
+      <div class="art"><picture><source media="(max-width: 520px)" srcset="capturas/mapa-movil.webp" /><img class="wide" src="capturas/mapa-ancho.webp" alt="Mapa de Madrid con los conciertos y las discotecas de esta noche" width="2370" height="1283" decoding="sync" /></picture></div>
+    </section>
+    <div class="grid">
+    <section class="unit violet ">
+      <div class="copy"><h2>Únete a un plan.</h2><p>Ves quién va, dónde quedáis y a qué hora.</p></div>
+      <div class="art"><div class="phone "><img src="capturas/plan.webp" alt="Un plan con siete personas para una noche de house" width="780" height="1688" decoding="sync" /></div></div>
+    </section>
+    <section class="unit sand ">
+      <div class="copy"><h2>Id juntos.</h2><p>Habláis antes y entráis en grupo.</p></div>
+      <div class="art"><div class="phone low"><img src="capturas/chat.webp" alt="Chat de un plan entre personas que no se conocían" width="780" height="1020" decoding="sync" /></div></div>
+    </section>
+    </div>
+    <section class="unit black spain">
+      <div class="map"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pin" viewBox="0 0 68 84"><path fill="#efe8da" d="M34 0C15.200 0 0 15.200 0 34c0 14.500 9 24.500 18.500 33.200C24.500 72.700 29 77 31.600 82.200c1 2.200 3.800 2.200 4.800 0C39 77 43.500 72.700 49.500 67.200 59 58.500 68 48.500 68 34 68 15.200 52.800 0 34 0z"/><path fill="#1b1813" transform="translate(12 24.700) scale(.1382)" d="M317.13 118.26C315.34 115.79 313.56 113.30 311.75 110.83C262.80 43.84 238.69 130.27 188.61 103.20C166.77 91.39 147.27 56.80 119.18 62.92C82.44 70.93 80.97 131.09 39.54 138.13C31.21 139.55 22.72 138.19 15.48 133.76C5.50 127.66 0.29 116.52 0.20 105.02C0.00 80.72 16.92 56.03 33.43 39.52C61.94 11.00 104.46 0.00 139.60 23.52C154.29 33.35 168.95 57.27 187.47 57.88C214.75 58.79 228.22 5.24 270.68 5.44C279.84 5.49 288.55 7.90 296.08 13.21C318.31 28.90 317.36 57.65 317.33 81.84C317.31 93.98 317.41 106.12 317.13 118.26Z"/></symbol></svg>
+        <ul class="pins"><li style="--x:-2.94;--y:1.29"><svg aria-hidden="true"><use href="#pin"/></svg><span>Madrid</span></li><li style="--x:2.94;--y:.01"><svg aria-hidden="true"><use href="#pin"/></svg><span>Barcelona</span></li><li style="--x:.39;--y:2.53"><svg aria-hidden="true"><use href="#pin"/></svg><span>Valencia</span></li><li style="--x:-2.17;--y:-2.53"><svg aria-hidden="true"><use href="#pin"/></svg><span>Bilbao</span></li></ul></div>
+      <div class="copy"><h2>Empezamos en cuatro ciudades.</h2><p>Muy pronto.</p></div>
+    </section>
+    <div class="grid">
+    <section class="unit black ">
+      <div class="copy"><h2>Para salas.</h2><p>Te llevamos grupos, y pagas por persona.</p><div class="btns"><a class="b" href="salas.html">Más información</a></div></div>
+      <div class="art"><div class="phone "><img src="capturas/sala.webp" alt="La página de una discoteca en Hitmates, con sus próximas noches" width="780" height="1688" decoding="sync" /></div></div>
+    </section>
+    <section class="unit wine ">
+      <div class="copy"><h2>Anuncios.</h2><p>Tu evento, el primero de la noche.</p><div class="btns"><a class="b" href="anuncios.html">Más información</a></div></div>
+      <div class="art"><div class="phone "><img src="capturas/anuncio-agenda.webp" alt="La agenda de esta noche: arriba, un evento promocionado con foto y botón de entradas" width="780" height="1688" decoding="sync" /></div></div>
+    </section>
+    </div>
+    <section class="unit cream slogan">
+      <h2><span>Atrévete.</span> <span>Todavía no</span> <span>os conocéis.</span></h2>
+      <div class="alta">
+          <div class="ask">
+            
+            <p class="text">Déjanos tu correo y te avisamos el día que salga.</p>
+            <form novalidate>
+              <input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" placeholder="Tu correo" aria-label="Tu correo" />
+              <button class="b" type="submit">Avísame</button>
+              <p class="err" role="alert" hidden></p>
+              <p class="legal">Solo para avisarte (<a href="privacidad.html">privacidad</a>). Las cuentas son para mayores de 18.</p>
+            </form>
+          </div>
+          <div class="done" hidden>
+            <h2 tabindex="-1">Ya estás dentro.</h2>
+            <p class="text">Te escribimos el día que salga. ¿Con quién irías? Pásaselo.</p>
+            <button class="b" data-share type="button">Compartir</button>
+            <p class="said" role="status"></p>
+          </div>
+        </div>
+    </section>
+    <section class="asks ">
+      <div class="inner"><h2>Preguntas</h2>
+      <div class="list"><details name="preguntas"><summary>¿Cuándo sale y dónde?<svg class="chev" width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1.5 1.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Muy pronto, en Madrid, Barcelona, Valencia y Bilbao. Déjanos tu correo y te avisamos ese día.</p></details><details name="preguntas"><summary>¿Cuánto cuesta?<svg class="chev" width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1.5 1.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Unirte a planes es gratis. La entrada, si la hay, la pagas donde la vende la sala.</p></details><details name="preguntas"><summary>¿Sirve si ya tengo con quién ir?<svg class="chev" width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1.5 1.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Sí. Creas un grupo con tus amigos y mandas el plan a todos a la vez. También podéis jugar una liga de canciones entre vosotros.</p></details><details name="preguntas"><summary>¿Y si alguien me molesta?<svg class="chev" width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1.5 1.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Lo bloqueas o lo denuncias desde su perfil.</p></details></div></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="in">
+      <p class="credits">Pantallas reales de la app. Las salas, las noches y las personas son inventadas. Mapa: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, OpenMapTiles, OpenFreeMap, CartoCiudad. España: <a href="https://www.naturalearthdata.com/">Natural Earth</a>. Relieve: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles, SRTM, ETOPO1, EU-DEM (Copernicus)</a>.</p>
+      <nav class="cols" aria-label="Pie de página">
+        <details open><summary>Hitmates<svg class="chev" width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1.5 1.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div><a href="index.html">Inicio</a><a href="nosotros.html">Quiénes somos</a><a href="avisame.html">Avísame</a></div></details>
+        <details open><summary>Negocios<svg class="chev" width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1.5 1.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div><a href="salas.html">Para salas</a><a href="anuncios.html">Anuncios</a></div></details>
+        <details open><summary>Ayuda<svg class="chev" width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1.5 1.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div><a href="ayuda.html">Preguntas</a><a href="ayuda.html#contacto">Escríbenos</a></div></details>
+        <details open><summary>Tu cuenta<svg class="chev" width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="m1.5 1.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div><a href="eliminar-cuenta.html">Eliminar cuenta</a></div></details>
+      </nav>
+      <div class="end"><span>© 2027 Hitmates. Madrid, Barcelona, Valencia y Bilbao.</span><span class="legal"><a href="privacidad.html">Política de privacidad</a><a href="terminos.html">Términos del servicio</a></span></div>
+    </div>
+  </footer>
+  <script src="web.js?v=13" defer></script>
+  <script src="avisame.js?v=13" defer></script>
 </body>
 </html>

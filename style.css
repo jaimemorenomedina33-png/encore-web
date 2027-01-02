@@ -1,6 +1,5 @@
-/* Hitmates support/legal pages, black and cream like the app
-   (see frontend/src/api.ts's `theme` object). Plain CSS, no build step:
-   these three files are meant to be served as static files as-is. */
+/* What the app's invitations open: join.html, plan.html and grupo.html. The rest
+   of the site uses web.css. Black and cream, like `theme` in frontend/src/api.ts. */
 :root {
   --bg: #000000;
   --surface: #17171c;
@@ -136,6 +135,8 @@ html.doc { background: linear-gradient(#0e0e12 12px, rgba(14,14,18,0) 130px) no-
 .doc body { background: none; font: 400 16px/24px Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
 .doc .wrap { max-width: 752px; padding: calc(20px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
 .doc .wordmark { display: inline-block; margin-left: 4px; }
+.doc .wrap { position: relative; }
+.doc .back { position: absolute; left: 16px; top: calc(56px + env(safe-area-inset-top)); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 999px; background: #26262b; color: #fafafa; font-weight: 700; text-decoration: none; }
 .doc .sheet { position: relative; display: block; margin-top: 76px; padding: 24px 20px 20px; border-radius: 30px; background: linear-gradient(#37373a, #1c1c1e 360px); }
 .doc .sheet::before { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.12) 28%, rgba(255,255,255,.1) 72%, rgba(255,255,255,.45)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
 @supports (corner-shape: squircle) {
@@ -162,6 +163,7 @@ html.doc { background: linear-gradient(#0e0e12 12px, rgba(14,14,18,0) 130px) no-
   html.doc { background: #070709 url(mapa-espana-pc.webp) no-repeat 50% 50% / max(2560px, 100vw) auto fixed; }
   .doc .wrap { padding-top: 40px; padding-bottom: 48px; }
   .doc .wordmark { margin-left: 0; }
+  .doc .back { left: auto; right: 16px; top: 30px; }
   .doc .sheet { margin-top: 40px; padding: 40px 48px 28px; }
   .doc h1 { font-size: 34px; line-height: 38px; }
 }
