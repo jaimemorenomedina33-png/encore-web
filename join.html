@@ -1,173 +1,47 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="doc invite">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Únete a una liga en Hitmates</title>
   <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0e0e12" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=5" />
   <meta name="description" content="Te han invitado a una liga en Hitmates. Una canción al día y la puntúan tus amigos." />
-  <!-- Link previews in WhatsApp/iMessage, which is where these links live.
-       Static values on purpose: the league name is resolved client-side, and
-       a crawler that does not run JS would otherwise scrape an empty title.
-       Spanish for the same reason: the preview cannot know who is reading. -->
-  <meta property="og:title" content="Te han invitado a una liga en Hitmates" />
-  <meta property="og:description" content="Cada día. Cada canción." />
+  <!-- The preview in WhatsApp. Fixed, because WhatsApp does not run the script
+       that finds out which one it is. In Spanish for the same reason. -->
+  <meta property="og:title" content="Te han invitado a una liga" />
+  <meta property="og:description" content="Una canción al día, y la puntuáis entre todos." />
   <meta property="og:image" content="https://hitmates.com/compartir-ciudades.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
 </head>
-<body>
-  <!-- One page for both languages, because the app shares one link. The Spanish
-       is the HTML itself; `data-en` / `data-en-href` hold the English, swapped
-       in by the script at the end. Change one and change the other. -->
+<body data-kind="j" data-key="c" data-title-en="Join a league on Hitmates">
+  <!-- One page for both languages: the app shares one link. The Spanish is
+       here; `data-en` holds the English. The rest is enlace.js, the same for
+       join.html (a league), plan.html and grupo.html. -->
   <div class="wrap">
     <a class="wordmark" href="index.html" data-en-href="en.html"><img src="hitmates-logo.svg" alt="Hitmates" width="150" height="24" /></a>
-
-    <p class="eyebrow" id="eyebrow" data-en="You’re invited to">Te han invitado a</p>
-    <h1 id="league" data-en="a league on Hitmates">una liga en Hitmates</h1>
-    <p class="tagline" id="sub" data-en="One day. One song. All ears.">Cada día. Cada canción.</p>
-    <p><a id="switch-lang" href="?lang=en" lang="en">Read in English</a></p>
-
-    <div class="card">
-      <p data-en="Hitmates is a music game. Every day each player brings one song, everyone rates everyone else’s, and the league table settles it.">
-        Hitmates es un juego de música. Cada día, cada persona trae una canción,
-        todas puntúan las de los demás y la clasificación decide.
-      </p>
-      <p id="code-line" class="code-line" hidden>
-        <span data-en="Invite code">Código de invitación</span> <strong id="code"></strong>
-      </p>
-    </div>
-
-    <a class="cta" id="open-app" href="#" data-en="Open in Hitmates">Abrir en Hitmates</a>
-    <p class="hint" id="hint" data-en="Already have Hitmates installed? That opens it straight on the invite.">
-      ¿Ya tienes Hitmates? Se abrirá directamente en la invitación.
-    </p>
-
-    <div class="card" id="no-app">
-      <h2 data-en="Don’t have the app yet?">¿Aún no tienes la app?</h2>
-      <p id="no-app-body" data-en="Hitmates is in closed beta and isn’t on the App Store or Google Play yet. Ask whoever sent you this link to add you as a tester. Then come back to this page and tap “Open in Hitmates”.">
-        Hitmates está en beta cerrada y todavía no está en el App Store ni en Google
-        Play. Pide a quien te mandó este enlace que te añada para probarla.
-        Después vuelve a esta página y toca «Abrir en Hitmates».
-      </p>
-    </div>
-
-    <div class="links">
-      <a href="ayuda.html" data-en-href="en.html" data-en="Support">Ayuda</a>
-      <a href="privacidad.html" data-en-href="privacy.html" data-en="Privacy Policy">Política de privacidad</a>
-      <a href="terminos.html" data-en-href="terms.html" data-en="Terms of Service">Términos del servicio</a>
-    </div>
-
-    <footer>&copy; 2026 Hitmates</footer>
+    <main class="sheet" aria-live="polite">
+      <div id="what" class="wait">
+        <p class="from" id="from" data-en="You’re invited to">Te han invitado a</p>
+        <h1 id="name" data-en="A league on Hitmates">Una liga en Hitmates</h1>
+        <div class="card" id="facts" hidden></div>
+        <p class="about" id="sub" data-en="Every day each of you brings a song, and you all rate them.">Cada día lleváis una canción cada uno y la puntuáis entre todos.</p>
+      </div>
+      <a class="cta" id="open-app" href="#" data-en="Open in Hitmates">Abrir en Hitmates</a>
+      <a class="cta second" id="no-app" href="index.html?de=enlace" data-en="I don’t have the app yet">Todavía no tengo la app</a>
+      <p class="tiny" id="soon" data-en="Coming soon to iPhone and Android. Leave your email and we’ll tell you.">Sale pronto en iPhone y Android. Déjanos tu correo y te avisamos.</p>
+      <div class="links">
+        <a href="privacidad.html" data-en-href="privacy.html" data-en="Privacy">Privacidad</a>
+        <a id="switch-lang" href="?lang=en" lang="en">English</a>
+      </div>
+    </main>
   </div>
-
-  <script>
-    (function () {
-      // Spanish by default. English when the link asks for it (`?lang=en`) or
-      // when the browser's language is none of the ones spoken in Spain.
-      var params = new URLSearchParams(location.search);
-      var asked = params.get("lang");
-      var english =
-        asked === "en" ||
-        (asked !== "es" && !/^(es|ca|gl|eu)\b/i.test(navigator.language || "es"));
-      function say(es, en) { return english ? en : es; }
-
-      if (english) {
-        document.documentElement.lang = "en";
-        document.title = "Join a league on Hitmates";
-        document.querySelectorAll("[data-en]").forEach(function (el) {
-          el.textContent = el.getAttribute("data-en");
-        });
-        document.querySelectorAll("[data-en-href]").forEach(function (el) {
-          el.setAttribute("href", el.getAttribute("data-en-href"));
-        });
-      }
-
-      // The other language, keeping the invite code that is in the link.
-      var switchLang = document.getElementById("switch-lang");
-      params.set("lang", say("en", "es"));
-      switchLang.href = "?" + params.toString();
-      switchLang.lang = say("en", "es");
-      switchLang.textContent = say("Read in English", "Leer en español");
-
-      // Where the API lives. Empty until the production backend exists (see
-      // tasks/backlog.md, "Backend de producción"): with no API the page still
-      // works as an invite — it just cannot name the league, so it falls back
-      // to generic copy rather than showing a broken state.
-      var API = "";
-
-      // Two shapes on purpose. `?c=ABC123` is what the app builds today,
-      // because this is static hosting with no rewrite rules and a bare
-      // `/j/ABC123` would 404. The trailing-segment form is read anyway so
-      // that a prettier `encore.app/j/ABC123` starts working the day a real
-      // domain and a rewrite exist — with no change here and no app release.
-      function readCode() {
-        var q = new URLSearchParams(location.search).get("c");
-        if (q) return q;
-        var parts = location.pathname.split("/").filter(Boolean);
-        var last = parts[parts.length - 1] || "";
-        if (/^[A-Z0-9]{4,12}$/i.test(last) && last.indexOf(".") === -1) return last;
-        return "";
-      }
-
-      var code = (readCode() || "").trim().toUpperCase();
-      var openApp = document.getElementById("open-app");
-
-      if (code) {
-        document.getElementById("code").textContent = code;
-        document.getElementById("code-line").hidden = false;
-        openApp.href = "ties://j/" + encodeURIComponent(code);
-      } else {
-        // No code: the link was mangled in transit, or someone reached the
-        // page directly. Say so rather than offering a button that opens the
-        // app on nothing.
-        document.getElementById("eyebrow").textContent = say("Vaya", "Hmm");
-        document.getElementById("league").textContent =
-          say("Este enlace está incompleto", "This invite link is incomplete");
-        document.getElementById("sub").textContent =
-          say("Pide a quien te lo mandó que vuelva a compartir la liga desde la app.",
-              "Ask whoever sent it to share the league again from the app.");
-        openApp.hidden = true;
-        document.getElementById("hint").hidden = true;
-      }
-
-      // Resolve the code to a real league name. An invite that cannot say what
-      // it is an invite to converts badly — that is the whole reason the
-      // public GET /invite/{code} endpoint exists.
-      if (code && API) {
-        fetch(API.replace(/\/$/, "") + "/api/invite/" + encodeURIComponent(code))
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (d) {
-            if (!d) {
-              document.getElementById("eyebrow").textContent = say("Vaya", "Hmm");
-              document.getElementById("league").textContent =
-                say("Esta invitación no es válida", "This invite isn't valid");
-              document.getElementById("sub").textContent =
-                say("Puede que hayan eliminado la liga o que el código esté mal escrito.",
-                    "The league may have been deleted, or the code was mistyped.");
-              return;
-            }
-            document.getElementById("league").textContent = d.league_name;
-            var bits = [];
-            if (d.inviter) bits.push(d.inviter + say(" te ha invitado", " invited you"));
-            if (d.member_count) {
-              bits.push(d.member_count + (d.member_count === 1
-                ? say(" persona", " player")
-                : say(" personas", " players")));
-            }
-            if (bits.length) document.getElementById("sub").textContent = bits.join(" · ");
-          })
-          .catch(function () {
-            // Network or CORS failure: leave the generic copy in place. The
-            // link still works, it just says less.
-          });
-      }
-    })();
-  </script>
+  <script src="enlace.js?v=1"></script>
 </body>
 </html>

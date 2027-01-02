@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es" class="doc invite">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Un grupo en Hitmates</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0e0e12" />
+  <link rel="icon" href="favicon.ico" sizes="32x32" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="style.css?v=5" />
+  <meta name="description" content="Te han invitado a un grupo de amigos en Hitmates, para ver a qué conciertos y fiestas va cada uno." />
+  <!-- The preview in WhatsApp. Fixed, because WhatsApp does not run the script
+       that finds out which one it is. In Spanish for the same reason. -->
+  <meta property="og:title" content="Te han invitado a un grupo" />
+  <meta property="og:description" content="Entra y veréis a qué conciertos y fiestas va cada uno." />
+  <meta property="og:image" content="https://hitmates.com/compartir-ciudades.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+</head>
+<body data-kind="g" data-key="g" data-title-en="A group on Hitmates">
+  <!-- One page for both languages: the app shares one link. The Spanish is
+       here; `data-en` holds the English. The rest is enlace.js, the same for
+       join.html (a league), plan.html and grupo.html. -->
+  <div class="wrap">
+    <a class="wordmark" href="index.html" data-en-href="en.html"><img src="hitmates-logo.svg" alt="Hitmates" width="150" height="24" /></a>
+    <main class="sheet" aria-live="polite">
+      <div id="what" class="wait">
+        <p class="from" id="from" data-en="You’re invited to">Te han invitado a</p>
+        <h1 id="name" data-en="A group on Hitmates">Un grupo en Hitmates</h1>
+        <div class="card" id="facts" hidden></div>
+        <p class="about" id="sub" data-en="Joining connects you with the group, except anyone you remove, and you see where each of you goes. Accounts are for over-18s.">Al entrar conectas con la gente del grupo, menos con quien quites, y veis a dónde va cada uno. Las cuentas son para mayores de 18.</p>
+      </div>
+      <a class="cta" id="open-app" href="#" data-en="Open in Hitmates">Abrir en Hitmates</a>
+      <a class="cta second" id="no-app" href="index.html?de=enlace" data-en="I don’t have the app yet">Todavía no tengo la app</a>
+      <p class="tiny" id="soon" data-en="Coming soon to iPhone and Android. Leave your email and we’ll tell you.">Sale pronto en iPhone y Android. Déjanos tu correo y te avisamos.</p>
+      <div class="links">
+        <a href="privacidad.html" data-en-href="privacy.html" data-en="Privacy">Privacidad</a>
+        <a id="switch-lang" href="?lang=en" lang="en">English</a>
+      </div>
+    </main>
+  </div>
+  <script src="enlace.js?v=1"></script>
+</body>
+</html>
